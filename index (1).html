@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Friends Chat</title>
+<style>
+:root{--bg:#14213d;--panel:#1f3157;--fg:#f5f7ff;--mute:#a9b6d6;--acc:#ffd23f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:22px;font-weight:800}
+input,button{font:inherit;border:0;border-radius:14px;padding:12px 14px}
+input{background:var(--panel);color:var(--fg);min-width:0}
+button{background:var(--acc);color:#14213d;font-weight:700}
+#gate{margin:auto;display:flex;flex-direction:column;gap:12px;width:min(320px,90%)}
+#chat{flex:1;display:flex;flex-direction:column;min-height:0}
+#list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{align-self:flex-start;max-width:80%;background:var(--panel);padding:8px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--acc);color:#14213d}
+.m small{display:block;font-size:12px;opacity:.7}
+form{display:flex;gap:8px;padding:12px}
+#text{flex:1}
+#note{text-align:center;color:var(--mute);padding:0 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>Friends Chat <button id="out" hidden>Sign out</button></header>
+<div id="gate">
+  <button id="in" disabled>Loading…</button>
+  <input id="pass" type="password" placeholder="Group password" hidden>
+  <button id="unlock" hidden>Open chat</button>
+</div>
+<div id="chat" hidden>
+  <div id="list"></div>
+  <form id="form"><input id="text" maxlength="1000" placeholder="Message" autocomplete="off"><button>Send</button></form>
+</div>
+<p id="note"></p>
+<script>
+if(location.protocol!=='https:')document.getElementById('note').textContent='Open your github.io link, not the file or a preview.';
+addEventListener('error',e=>document.getElementById('note').textContent='Error: '+(e.message||'a file did not load'),true);
+setTimeout(()=>{const b=document.getElementById('in');if(b.disabled&&!b.hidden)document.getElementById('note').textContent='The app did not load. Check your internet, turn off blockers and refresh.'},8000);
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB2V_bZqhjVfIULMyUgr_ypXXVrYSVIzSE",
+  authDomain: "groupchat-b5e32.firebaseapp.com",
+  projectId: "groupchat-b5e32",
+  storageBucket: "groupchat-b5e32.firebasestorage.app",
+  messagingSenderId: "749140827621",
+  appId: "1:749140827621:web:175135a9dae121390e230c"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const note=t=>$('note').textContent=t;
+let key,stop,run=0;
+
+async function makeKey(password){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode(firebaseConfig.projectId),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const toText=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const toBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+$('in').disabled=false;$('in').textContent='Sign in with Google';
+$('in').onclick=()=>(note('Opening Google sign-in…'),signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+e.code)));
+$('out').onclick=()=>signOut(auth).then(()=>location.reload());
+onAuthStateChanged(auth,user=>{
+  note('');
+  $('in').hidden=!!user;
+  $('pass').hidden=$('unlock').hidden=$('out').hidden=!user;
+});
+
+$('unlock').onclick=async()=>{
+  if($('pass').value.length<12)return note('Use a password of at least 12 characters.');
+  note('Opening…');
+  key=await makeKey($('pass').value);
+  $('pass').value='';
+  $('gate').hidden=true;$('chat').hidden=false;
+  stop=onSnapshot(query(collection(db,'messages'),orderBy('at','desc'),limit(100)),async snap=>{
+    const mine=++run;
+    const items=await Promise.all(snap.docs.map(async d=>{
+      const m=d.data({serverTimestamps:'estimate'});
+      try{
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(m.iv)},key,toBytes(m.data));
+        return {...JSON.parse(new TextDecoder().decode(plain)),uid:m.uid,at:m.at.toDate()};
+      }catch{return {name:'Locked',text:'Can’t read this. Wrong group password?',at:m.at.toDate()}}
+    }));
+    if(mine!==run)return;
+    $('list').replaceChildren(...items.reverse().map(m=>{
+      const el=document.createElement('div'),h=document.createElement('small');
+      el.className='m'+(m.uid===auth.currentUser.uid?' me':'');
+      h.textContent=m.name+' '+m.at.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      el.append(h,String(m.text));return el;
+    }));
+    $('list').scrollTop=$('list').scrollHeight;
+    note('');
+  },()=>note('No access. Check your email is on the friends list in the rules.'));
+};
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('text').value.trim();
+  if(!text)return;
+  $('text').value='';
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const body=JSON.stringify({name:auth.currentUser.displayName||'Friend',text});
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(body));
+  try{await addDoc(collection(db,'messages'),{uid:auth.currentUser.uid,iv:toText(iv),data:toText(data),at:serverTimestamp()})}
+  catch{$('text').value=text;note('Message not sent.')}
+};
+</script>
+</body>
+</html>
