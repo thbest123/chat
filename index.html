@@ -66,6 +66,7 @@ body.dots #list,body.dots #home{background-image:radial-gradient(color-mix(in sr
 #find{width:100%;margin-bottom:8px}
 .bar{display:flex;gap:8px;margin-bottom:10px}
 .bar button{flex:1}
+#title.on::after{content:" ●";color:#2ee66b;font-size:12px}.row .on small::before{content:"● online · ";color:#2ee66b}
 </style>
 </head>
 <body>
@@ -95,6 +96,7 @@ body.dots #list,body.dots #home{background-image:radial-gradient(color-mix(in sr
   <button data-p="#000000,#1b1b1d,#ffffff,#d71921,#ffffff">Nothing</button><button data-p="#0b1020,#1c2540,#eef2ff,#3b82f6,#ffffff">Midnight</button><button data-p="#f2f2ef,#ffffff,#111111,#111111,#ffffff">Paper</button><button data-p="#07140f,#12281f,#eafff5,#2ee6a6,#04110b">Mint</button>
   <label>Text size <input id="size" type="range" min="13" max="21"></label>
   <button id="dotsb">Dot background</button><button id="rr">Read receipts</button>
+  <button id="keep"></button><button id="face"></button><button id="seenb"></button>
   <button id="share">Share theme here</button><button id="reset">Reset</button><button id="done" class="main">Done</button>
 </div>
 <div id="menu" class="sheet glass" hidden></div>
@@ -200,8 +202,11 @@ async function send(extra){
 
 $('in').disabled=false;$('in').textContent='Sign in with Google';
 $('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+e.code));
-$('out').onclick=()=>signOut(auth).then(()=>location.reload());
-onAuthStateChanged(auth,user=>{note('');$('in').hidden=!!user;$('pass').hidden=$('unlock').hidden=$('out').hidden=!user});
+$('out').onclick=async()=>{
+  if(auth.currentUser){await idb('k'+uid(),null);save('face'+uid(),'');await deleteDoc(doc(db,'presence',uid())).catch(()=>{})}
+  await signOut(auth);location.reload();
+};
+onAuthStateChanged(auth,user=>{note('');$('in').hidden=!!user;$('pass').hidden=$('unlock').hidden=$('out').hidden=!user;if(user)restore();});
 
 const safe=v=>typeof v==='string'&&v.startsWith('data:image/jpeg;base64,');
 const pic=(src,cls)=>{const i=el('img',cls);i.src=src;i.alt='';return i};
@@ -279,15 +284,86 @@ async function open(d){
   return {...cache.get(d.id),uid:m.uid,at:m.at.toDate(),id:d.id};
 }
 
+let saved=null,online={},showOn=load('online')!=='off',entered=false;
+function idb(k,v){
+  return new Promise((ok,no)=>{
+    const o=indexedDB.open('interext',1);
+    o.onupgradeneeded=()=>o.result.createObjectStore('k');
+    o.onerror=no;
+    o.onsuccess=()=>{
+      const st=o.result.transaction('k',v===undefined?'readonly':'readwrite').objectStore('k');
+      const r=v===undefined?st.get(k):v===null?st.delete(k):st.put(v,k);
+      r.onsuccess=()=>ok(r.result);r.onerror=no;
+    };
+  });
+}
+const faceId=()=>auth.currentUser?load('face'+uid()):'';
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+function labels(){
+  $('keep').textContent='Remember password: '+(saved?'on':'off');
+  $('face').textContent='Face ID lock: '+(faceId()?'on':'off');
+  $('seenb').textContent='Show I’m online: '+(showOn?'on':'off');
+}
+async function restore(){
+  saved=await idb('k'+uid()).catch(()=>null)||null;labels();
+  if(!saved||entered)return;
+  if(faceId())$('unlock').textContent='Unlock with Face ID';
+  else{key=saved;enter()}
+}
+async function checkFace(){
+  await navigator.credentials.get({publicKey:{challenge:random(32),allowCredentials:[{type:'public-key',id:toBytes(faceId())}],userVerification:'required'}});
+}
 $('unlock').onclick=async()=>{
-  if($('pass').value.length<12)return note('Use at least 12 characters.');
+  const p=$('pass').value;
+  if(!p&&saved&&faceId()){try{await checkFace();key=saved;enter()}catch{note('Face ID didn’t work. Try again or type the password.')}return}
+  if(p.length<12)return note('Use at least 12 characters.');
   note('Opening…');
-  key=await makeKey($('pass').value);
-  $('pass').value='';$('gate').hidden=true;
-  note('');
-  try{await loadPeople();renderHome();$('home').hidden=false}
-  catch{note('No access. Update the rules.')}
+  key=await makeKey(p);$('pass').value='';
+  if(saved){saved=key;await idb('k'+uid(),key)}
+  enter();
 };
+$('keep').onclick=async()=>{
+  if(!entered)return note('Open the chat first.');
+  try{
+    if(saved){await idb('k'+uid(),null);saved=null;save('face'+uid(),'')}
+    else{await idb('k'+uid(),key);saved=key}
+  }catch{note('This browser can’t save it.')}
+  labels();
+};
+$('face').onclick=async()=>{
+  if(!entered)return note('Open the chat first.');
+  try{
+    if(faceId()){await checkFace();save('face'+uid(),'')}
+    else{
+      const c=await navigator.credentials.create({publicKey:{challenge:random(32),rp:{name:'Interext'},user:{id:random(16),name:auth.currentUser.email,displayName:profile.name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
+      await idb('k'+uid(),key);saved=key;save('face'+uid(),toText(c.rawId));
+    }
+  }catch{note('Face ID isn’t available here or was cancelled.')}
+  labels();
+};
+async function beat(){
+  if(entered&&showOn&&!document.hidden)await setDoc(doc(db,'presence',uid()),{at:serverTimestamp()}).catch(()=>{});
+}
+const isOn=id=>Date.now()-(online[id]||0)<100000;
+function paintOnline(){
+  document.querySelectorAll('[data-u]').forEach(r=>r.lastChild.classList.toggle('on',isOn(r.dataset.u)));
+  $('title').classList.toggle('on',!!chat&&chat!=='group'&&others.some(u=>isOn(u.id)));
+}
+$('seenb').onclick=async()=>{
+  showOn=!showOn;save('online',showOn?'on':'off');labels();
+  if(!entered)return;
+  showOn?beat():await deleteDoc(doc(db,'presence',uid())).catch(()=>{});
+};
+setInterval(beat,45000);setInterval(paintOnline,20000);
+document.addEventListener('visibilitychange',beat);
+labels();
+async function enter(){
+  $('gate').hidden=true;note('');
+  try{
+    await loadPeople();entered=true;renderHome();$('home').hidden=false;beat();
+    onSnapshot(collection(db,'presence'),q=>{online={};q.forEach(d=>online[d.id]=d.data({serverTimestamps:'estimate'}).at.toMillis());paintOnline()},()=>{});
+  }catch{note('No access. Update the rules.')}
+}
 const uid=()=>auth.currentUser.uid;
 async function saveMe(x){Object.assign(profile,x);await setDoc(doc(db,'users',uid()),x,{merge:true})}
 async function loadPeople(){
@@ -320,7 +396,7 @@ function renderHome(){
     const q=find.value.trim().toLowerCase().replace('@','');
     const match=u=>(u.name+' '+(u.username||'')).toLowerCase().includes(q);
     if(!q)addRow(list,'Group chat','',collection(db,'messages'));
-    users.filter(u=>isFriend(u)&&match(u)).forEach(u=>addRow(list,u.name,u.pfp,collection(db,'dm',[uid(),u.id].sort().join('_'),'messages')));
+    users.filter(u=>isFriend(u)&&match(u)).forEach(u=>addRow(list,u.name,u.pfp,collection(db,'dm',[uid(),u.id].sort().join('_'),'messages'),u.id));
     if(q)users.filter(u=>!isFriend(u)&&match(u)).forEach(u=>{
       const b=el('button','row','＋ Add '+u.name+(u.username?' @'+u.username:''));
       b.onclick=async()=>{await saveMe({friends:[...profile.friends,u.id]});tone(700,.2,.1,1000);renderHome()};
@@ -339,12 +415,13 @@ function status(){
   const by=others.filter(u=>times[u.id]>=last.at).map(u=>u.name);
   $('list').append(el('div','status',by.length?(chat==='group'?'Read by '+by.join(', '):'Read'):'Sent'));
 }
-function addRow(box,name,img,ref){
+function addRow(box,name,img,ref,id){
   const row=el('button','row'),info=el('span','',name),last=el('small','','Tap to chat');
   row.style.animationDelay=box.children.length*60+'ms';
   info.append(last);
   row.append(safe(img)?pic(img,'av'):el('span','av',name[0]),info);
   row.onclick=()=>openChat(name,ref);
+  if(id){row.dataset.u=id;info.classList.toggle('on',isOn(id))}
   box.append(row);
   previews.push(onSnapshot(query(ref,orderBy('at','desc'),limit(1)),async s=>{
     if(!s.docs[0])return;
@@ -356,7 +433,7 @@ function openChat(name,ref){
   tone(600);col=ref;first=true;clearReply();
   $('title').textContent=name;$('home').hidden=true;$('chat').hidden=false;$('back').hidden=false;$('list').replaceChildren();
   chat=ref.path.split('/').length>1?ref.path.split('/')[1]:'group';last=null;times={};
-  others=users.filter(u=>chat==='group'||chat.split('_').includes(u.id));
+  others=users.filter(u=>chat==='group'||chat.split('_').includes(u.id));paintOnline();
   readSubs=others.map(u=>onSnapshot(doc(db,'reads',chat+'-'+u.id),d=>{times[u.id]=d.data()?.at?.toDate();status()}));
   stop=onSnapshot(query(ref,orderBy('at','desc'),limit(150)),async snap=>{
     const mine=++run;
@@ -377,7 +454,7 @@ function openChat(name,ref){
     first=false;
   },()=>note('No access. Check the rules.'));
 }
-$('back').onclick=()=>{tone(300);stop?.();readSubs.forEach(f=>f());chat=null;run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='INTEREXT'};
+$('back').onclick=()=>{tone(300);stop?.();readSubs.forEach(f=>f());chat=null;$('title').classList.remove('on');run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='INTEREXT'};
 
 $('form').onsubmit=async e=>{
   e.preventDefault();
