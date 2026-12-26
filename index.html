@@ -6,8 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Interext</title>
 <meta name="apple-mobile-web-app-title" content="Interext">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap">
 <style>
-:root{--bg:#0e0e14;--panel:#26262f;--fg:#f5f5f7;--acc:#7c5cff;--mine:#ffffff;--r:22px}
+:root{--bg:#000000;--panel:#1b1b1d;--fg:#ffffff;--acc:#d71921;--mine:#ffffff;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg) center/cover;color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -40,7 +41,7 @@ input[type=color]{padding:0;width:36px;height:30px;background:none}
 #replying{padding:6px 16px;font-size:13px}
 #note{text-align:center;margin:4px 12px;font-size:14px;opacity:.7}
 [hidden]{display:none!important}
-.logo{width:96px;height:96px;filter:drop-shadow(0 8px 24px #7c5cff88)}
+.logo{width:96px;height:96px;color:inherit}
 header .logo{width:30px;height:30px;vertical-align:-7px;margin-right:6px}
 #splash{position:fixed;inset:0;z-index:9;background:#0b0b12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,transform .5s}
 #splash.go{opacity:0;transform:scale(1.15);pointer-events:none}
@@ -59,11 +60,17 @@ button,.round,.row{transition:transform .25s cubic-bezier(.2,2,.4,1)}
 .blur{filter:blur(22px);transition:filter .3s}
 .blur.show{filter:none}
 .opt{display:block;width:100%;margin-top:5px;background:var(--bg)}
+#title,#splash h1{font-family:Doto,monospace;font-weight:800;letter-spacing:2px}
+body.dots #list,body.dots #home{background-image:radial-gradient(color-mix(in srgb,var(--fg) 14%,transparent) 1px,transparent 1.5px);background-size:16px 16px}
+.status{align-self:flex-end;font-size:11px;opacity:.6;margin-top:-6px}
+#find{width:100%;margin-bottom:8px}
+.bar{display:flex;gap:8px;margin-bottom:10px}
+.bar button{flex:1}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="0 0 100 100" class="logo"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#2ee6a6"/></linearGradient></defs><path fill="url(#g)" d="M50 6C25 6 6 23 6 45c0 12 6 22 15 29l-4 20 22-11q5 1 11 1c25 0 44-17 44-39S75 6 50 6z"/><g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M34 62 66 28"/><circle cx="35" cy="33" r="7"/><circle cx="65" cy="57" r="7"/></g></svg><h1>Interext</h1><p>Tap to open</p></div>
-<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 100 100" class="logo"><defs><linearGradient id="g2" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#2ee6a6"/></linearGradient></defs><path fill="url(#g2)" d="M50 6C25 6 6 23 6 45c0 12 6 22 15 29l-4 20 22-11q5 1 11 1c25 0 44-17 44-39S75 6 50 6z"/><g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M34 62 66 28"/><circle cx="35" cy="33" r="7"/><circle cx="65" cy="57" r="7"/></g></svg><span id="title">Interext</span></span><span><button id="snd"></button><button id="style">🎨</button><button id="out" hidden>⎋</button></span></header>
+<div id="splash"><svg viewBox="0 0 104 104" class="logo"><circle cx="20" cy="4" r="3.3" fill="currentColor"/><circle cx="28" cy="4" r="3.3" fill="currentColor"/><circle cx="36" cy="4" r="3.3" fill="currentColor"/><circle cx="44" cy="4" r="3.3" fill="currentColor"/><circle cx="52" cy="4" r="3.3" fill="currentColor"/><circle cx="60" cy="4" r="3.3" fill="currentColor"/><circle cx="68" cy="4" r="3.3" fill="currentColor"/><circle cx="76" cy="4" r="3.3" fill="currentColor"/><circle cx="84" cy="4" r="3.3" fill="currentColor"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/><circle cx="92" cy="12" r="3.3" fill="currentColor"/><circle cx="4" cy="20" r="3.3" fill="currentColor"/><circle cx="28" cy="20" r="3.3" fill="currentColor"/><circle cx="36" cy="20" r="3.3" fill="currentColor"/><circle cx="76" cy="20" r="3.3" fill="currentColor"/><circle cx="100" cy="20" r="3.3" fill="currentColor"/><circle cx="4" cy="28" r="3.3" fill="currentColor"/><circle cx="28" cy="28" r="3.3" fill="currentColor"/><circle cx="36" cy="28" r="3.3" fill="currentColor"/><circle cx="68" cy="28" r="3.3" fill="currentColor"/><circle cx="100" cy="28" r="3.3" fill="currentColor"/><circle cx="4" cy="36" r="3.3" fill="currentColor"/><circle cx="60" cy="36" r="3.3" fill="currentColor"/><circle cx="100" cy="36" r="3.3" fill="currentColor"/><circle cx="4" cy="44" r="3.3" fill="currentColor"/><circle cx="52" cy="44" r="3.3" fill="currentColor"/><circle cx="100" cy="44" r="3.3" fill="currentColor"/><circle cx="4" cy="52" r="3.3" fill="currentColor"/><circle cx="44" cy="52" r="3.3" fill="currentColor"/><circle cx="100" cy="52" r="3.3" fill="currentColor"/><circle cx="4" cy="60" r="3.3" fill="currentColor"/><circle cx="36" cy="60" r="3.3" fill="currentColor"/><circle cx="68" cy="60" r="3.3" fill="#d71921"/><circle cx="76" cy="60" r="3.3" fill="#d71921"/><circle cx="100" cy="60" r="3.3" fill="currentColor"/><circle cx="4" cy="68" r="3.3" fill="currentColor"/><circle cx="28" cy="68" r="3.3" fill="currentColor"/><circle cx="68" cy="68" r="3.3" fill="#d71921"/><circle cx="76" cy="68" r="3.3" fill="#d71921"/><circle cx="100" cy="68" r="3.3" fill="currentColor"/><circle cx="12" cy="76" r="3.3" fill="currentColor"/><circle cx="92" cy="76" r="3.3" fill="currentColor"/><circle cx="20" cy="84" r="3.3" fill="currentColor"/><circle cx="44" cy="84" r="3.3" fill="currentColor"/><circle cx="52" cy="84" r="3.3" fill="currentColor"/><circle cx="60" cy="84" r="3.3" fill="currentColor"/><circle cx="68" cy="84" r="3.3" fill="currentColor"/><circle cx="76" cy="84" r="3.3" fill="currentColor"/><circle cx="84" cy="84" r="3.3" fill="currentColor"/><circle cx="20" cy="92" r="3.3" fill="currentColor"/><circle cx="36" cy="92" r="3.3" fill="currentColor"/><circle cx="20" cy="100" r="3.3" fill="currentColor"/><circle cx="28" cy="100" r="3.3" fill="currentColor"/></svg><h1>INTEREXT</h1><p>Tap to open</p></div>
+<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 104 104" class="logo"><circle cx="20" cy="4" r="3.3" fill="currentColor"/><circle cx="28" cy="4" r="3.3" fill="currentColor"/><circle cx="36" cy="4" r="3.3" fill="currentColor"/><circle cx="44" cy="4" r="3.3" fill="currentColor"/><circle cx="52" cy="4" r="3.3" fill="currentColor"/><circle cx="60" cy="4" r="3.3" fill="currentColor"/><circle cx="68" cy="4" r="3.3" fill="currentColor"/><circle cx="76" cy="4" r="3.3" fill="currentColor"/><circle cx="84" cy="4" r="3.3" fill="currentColor"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/><circle cx="92" cy="12" r="3.3" fill="currentColor"/><circle cx="4" cy="20" r="3.3" fill="currentColor"/><circle cx="28" cy="20" r="3.3" fill="currentColor"/><circle cx="36" cy="20" r="3.3" fill="currentColor"/><circle cx="76" cy="20" r="3.3" fill="currentColor"/><circle cx="100" cy="20" r="3.3" fill="currentColor"/><circle cx="4" cy="28" r="3.3" fill="currentColor"/><circle cx="28" cy="28" r="3.3" fill="currentColor"/><circle cx="36" cy="28" r="3.3" fill="currentColor"/><circle cx="68" cy="28" r="3.3" fill="currentColor"/><circle cx="100" cy="28" r="3.3" fill="currentColor"/><circle cx="4" cy="36" r="3.3" fill="currentColor"/><circle cx="60" cy="36" r="3.3" fill="currentColor"/><circle cx="100" cy="36" r="3.3" fill="currentColor"/><circle cx="4" cy="44" r="3.3" fill="currentColor"/><circle cx="52" cy="44" r="3.3" fill="currentColor"/><circle cx="100" cy="44" r="3.3" fill="currentColor"/><circle cx="4" cy="52" r="3.3" fill="currentColor"/><circle cx="44" cy="52" r="3.3" fill="currentColor"/><circle cx="100" cy="52" r="3.3" fill="currentColor"/><circle cx="4" cy="60" r="3.3" fill="currentColor"/><circle cx="36" cy="60" r="3.3" fill="currentColor"/><circle cx="68" cy="60" r="3.3" fill="#d71921"/><circle cx="76" cy="60" r="3.3" fill="#d71921"/><circle cx="100" cy="60" r="3.3" fill="currentColor"/><circle cx="4" cy="68" r="3.3" fill="currentColor"/><circle cx="28" cy="68" r="3.3" fill="currentColor"/><circle cx="68" cy="68" r="3.3" fill="#d71921"/><circle cx="76" cy="68" r="3.3" fill="#d71921"/><circle cx="100" cy="68" r="3.3" fill="currentColor"/><circle cx="12" cy="76" r="3.3" fill="currentColor"/><circle cx="92" cy="76" r="3.3" fill="currentColor"/><circle cx="20" cy="84" r="3.3" fill="currentColor"/><circle cx="44" cy="84" r="3.3" fill="currentColor"/><circle cx="52" cy="84" r="3.3" fill="currentColor"/><circle cx="60" cy="84" r="3.3" fill="currentColor"/><circle cx="68" cy="84" r="3.3" fill="currentColor"/><circle cx="76" cy="84" r="3.3" fill="currentColor"/><circle cx="84" cy="84" r="3.3" fill="currentColor"/><circle cx="20" cy="92" r="3.3" fill="currentColor"/><circle cx="36" cy="92" r="3.3" fill="currentColor"/><circle cx="20" cy="100" r="3.3" fill="currentColor"/><circle cx="28" cy="100" r="3.3" fill="currentColor"/></svg><span id="title">INTEREXT</span></span><span><button id="snd"></button><button id="style">🎨</button><button id="out" hidden>⎋</button></span></header>
 <div id="gate">
   <button id="in" class="main" disabled>Loading…</button>
   <input id="pass" type="password" placeholder="Group password" hidden>
@@ -85,6 +92,9 @@ button,.round,.row{transition:transform .25s cubic-bezier(.2,2,.4,1)}
   <select id="font"><option value="-apple-system,system-ui,sans-serif">Clean font</option><option value="ui-rounded,'Comic Sans MS',sans-serif">Rounded font</option><option value="Georgia,serif">Classic font</option><option value="ui-monospace,monospace">Code font</option></select>
   <label class="round">Wallpaper<input id="wall" type="file" accept="image/*" hidden></label>
   <label class="round">Profile picture<input id="pfp" type="file" accept="image/*" hidden></label>
+  <button data-p="#000000,#1b1b1d,#ffffff,#d71921,#ffffff">Nothing</button><button data-p="#0b1020,#1c2540,#eef2ff,#3b82f6,#ffffff">Midnight</button><button data-p="#f2f2ef,#ffffff,#111111,#111111,#ffffff">Paper</button><button data-p="#07140f,#12281f,#eafff5,#2ee6a6,#04110b">Mint</button>
+  <label>Text size <input id="size" type="range" min="13" max="21"></label>
+  <button id="dotsb">Dot background</button><button id="rr">Read receipts</button>
   <button id="share">Share theme here</button><button id="reset">Reset</button><button id="done" class="main">Done</button>
 </div>
 <div id="menu" class="sheet glass" hidden></div>
@@ -108,6 +118,7 @@ let key,reply=null,run=0,first=true,theme={};
 try{theme=JSON.parse(load('theme'))||{}}catch{}
 let pfp=load('pfp')||'',wall=load('wall')||'';
 const cache=new Map(),seen=new Set();
+let receipts=load('rr')!=='off',profile={},users=[],chat,last,others=[],times={},readSubs=[],previews=[];
 
 function paint(){
   const css=document.documentElement.style;
@@ -120,12 +131,18 @@ function paint(){
   $('round').value=theme.r||22;
   document.body.style.fontFamily=theme.font||'';
   if(theme.font)$('font').value=theme.font;else $('font').selectedIndex=0;
+  $('size').value=theme.s||16;document.body.style.fontSize=(theme.s||16)+'px';
+  document.body.classList.toggle('dots',theme.dots!==false);
   document.body.style.backgroundImage=wall?`url(${wall})`:'';
 }
 const set=(k,v)=>{theme[k]=v;save('theme',JSON.stringify(theme));paint()};
 document.querySelectorAll('[data-v]').forEach(i=>i.oninput=()=>set(i.dataset.v,i.value));
 $('round').oninput=e=>set('r',e.target.value);
 $('font').onchange=e=>set('font',e.target.value);
+$('size').oninput=e=>set('s',e.target.value);
+$('dotsb').onclick=()=>set('dots',theme.dots===false);
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=b.dataset.p.split(',');Object.assign(theme,{bg:c[0],panel:c[1],fg:c[2],acc:c[3]});set('mine',c[4])});
+$('rr').onclick=()=>{receipts=!receipts;save('rr',receipts?'on':'off');note('Read receipts '+(receipts?'on':'off'))};
 $('reset').onclick=()=>{theme={};wall='';save('theme','{}');save('wall','');paint()};
 $('style').onclick=()=>$('look').hidden=!$('look').hidden;
 $('done').onclick=()=>$('look').hidden=true;
@@ -144,7 +161,7 @@ const pick=(id,fn)=>$(id).onchange=async e=>{
   const f=e.target.files[0];e.target.value='';
   if(f)try{await fn(f)}catch{note('That didn’t work.')}
 };
-pick('pfp',async f=>{pfp=await shrink(f,64);save('pfp',pfp);note('Profile picture saved.')});
+pick('pfp',async f=>{pfp=await shrink(f,64);save('pfp',pfp);if(profile.name)await saveMe({pfp});note('Profile picture saved.')});
 pick('wall',async f=>{wall=await shrink(f,1100);paint();note(save('wall',wall)?'':'Wallpaper too big to save.')});
 let col,stop,blurNext=false,sound=load('snd')!=='off',ac;
 function tone(f,d=.09,v=.08,to=f){
@@ -176,7 +193,7 @@ const toText=b=>{const a=new Uint8Array(b);let t='';for(let i=0;i<a.length;i+=81
 const toBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function send(extra){
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const body=JSON.stringify({name:auth.currentUser.displayName||'Friend',pfp,...extra});
+  const body=JSON.stringify({name:profile.name,pfp,...extra});
   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(body));
   await addDoc(col,{uid:auth.currentUser.uid,iv:toText(iv),data:toText(data),at:serverTimestamp()});
 }
@@ -268,31 +285,79 @@ $('unlock').onclick=async()=>{
   key=await makeKey($('pass').value);
   $('pass').value='';$('gate').hidden=true;
   note('');
-  const me=auth.currentUser;
-  try{
-    await setDoc(doc(db,'users',me.uid),{name:me.displayName||'Friend',pfp});
-    const people=(await getDocs(collection(db,'users'))).docs.filter(d=>d.id!==me.uid);
-    addRow('Group chat','',collection(db,'messages'));
-    people.forEach(d=>addRow(d.data().name,d.data().pfp,collection(db,'dm',[me.uid,d.id].sort().join('_'),'messages')));
-    $('home').hidden=false;
-  }catch{note('No access. Update the rules.')}
+  try{await loadPeople();renderHome();$('home').hidden=false}
+  catch{note('No access. Update the rules.')}
 };
-function addRow(name,img,ref){
+const uid=()=>auth.currentUser.uid;
+async function saveMe(x){Object.assign(profile,x);await setDoc(doc(db,'users',uid()),x,{merge:true})}
+async function loadPeople(){
+  const all=(await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}));
+  profile=all.find(u=>u.id===uid())||{};users=all.filter(u=>u.id!==uid());
+  await saveMe({name:profile.name||auth.currentUser.displayName||'Friend',pfp,friends:profile.friends||[]});
+}
+const isFriend=u=>profile.friends.includes(u.id)||u.friends?.includes(uid());
+async function setUsername(){
+  const n=(prompt('Username (3 to 16 letters, numbers or _)',profile.username||'')||'').trim().toLowerCase();
+  if(!n||n===profile.username)return;
+  if(!/^[a-z0-9_]{3,16}$/.test(n))return note('Not a valid username.');
+  try{
+    await setDoc(doc(db,'usernames',n),{uid:uid()});
+    if(profile.username)await deleteDoc(doc(db,'usernames',profile.username));
+    await saveMe({username:n});renderHome();note('You’re @'+n);
+  }catch{note('That username is taken.')}
+}
+function renderHome(){
+  previews.forEach(f=>f());previews=[];
+  const bar=el('div','bar'),find=el('input'),list=el('div');
+  const me=el('button','','👤 '+(profile.username?'@'+profile.username:'Set username'));
+  const nm=el('button','','✏️ '+profile.name);
+  me.onclick=setUsername;
+  nm.onclick=async()=>{const n=prompt('Display name',profile.name)?.trim().slice(0,24);if(n){await saveMe({name:n});renderHome()}};
+  bar.append(me,nm);find.id='find';find.placeholder='Search friends or add by username';
+  $('home').replaceChildren(bar,find,list);
+  const draw=()=>{
+    previews.forEach(f=>f());previews=[];list.replaceChildren();
+    const q=find.value.trim().toLowerCase().replace('@','');
+    const match=u=>(u.name+' '+(u.username||'')).toLowerCase().includes(q);
+    if(!q)addRow(list,'Group chat','',collection(db,'messages'));
+    users.filter(u=>isFriend(u)&&match(u)).forEach(u=>addRow(list,u.name,u.pfp,collection(db,'dm',[uid(),u.id].sort().join('_'),'messages')));
+    if(q)users.filter(u=>!isFriend(u)&&match(u)).forEach(u=>{
+      const b=el('button','row','＋ Add '+u.name+(u.username?' @'+u.username:''));
+      b.onclick=async()=>{await saveMe({friends:[...profile.friends,u.id]});tone(700,.2,.1,1000);renderHome()};
+      list.append(b);
+    });
+  };
+  find.oninput=draw;draw();
+}
+async function markRead(){
+  if(receipts&&chat&&!document.hidden&&last&&last.uid!==uid())await setDoc(doc(db,'reads',chat+'-'+uid()),{at:serverTimestamp()}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',markRead);
+function status(){
+  document.querySelector('.status')?.remove();
+  if(!last||last.uid!==uid())return;
+  const by=others.filter(u=>times[u.id]>=last.at).map(u=>u.name);
+  $('list').append(el('div','status',by.length?(chat==='group'?'Read by '+by.join(', '):'Read'):'Sent'));
+}
+function addRow(box,name,img,ref){
   const row=el('button','row'),info=el('span','',name),last=el('small','','Tap to chat');
-  row.style.animationDelay=$('home').children.length*60+'ms';
+  row.style.animationDelay=box.children.length*60+'ms';
   info.append(last);
   row.append(safe(img)?pic(img,'av'):el('span','av',name[0]),info);
   row.onclick=()=>openChat(name,ref);
-  $('home').append(row);
-  onSnapshot(query(ref,orderBy('at','desc'),limit(1)),async s=>{
+  box.append(row);
+  previews.push(onSnapshot(query(ref,orderBy('at','desc'),limit(1)),async s=>{
     if(!s.docs[0])return;
     const m=await open(s.docs[0]);
     last.textContent=m.r?'Reacted':m.img?'📷 Photo':String(m.text||'').slice(0,34);
-  });
+  }));
 }
 function openChat(name,ref){
   tone(600);col=ref;first=true;clearReply();
   $('title').textContent=name;$('home').hidden=true;$('chat').hidden=false;$('back').hidden=false;$('list').replaceChildren();
+  chat=ref.path.split('/').length>1?ref.path.split('/')[1]:'group';last=null;times={};
+  others=users.filter(u=>chat==='group'||chat.split('_').includes(u.id));
+  readSubs=others.map(u=>onSnapshot(doc(db,'reads',chat+'-'+u.id),d=>{times[u.id]=d.data()?.at?.toDate();status()}));
   stop=onSnapshot(query(ref,orderBy('at','desc'),limit(150)),async snap=>{
     const mine=++run;
     const items=(await Promise.all(snap.docs.map(open))).reverse();
@@ -307,11 +372,12 @@ function openChat(name,ref){
       const t=edits.get(m.uid+m.id);
       return bubble(t?{...m,text:t,edited:true}:m,reacts.get(m.id));
     }));
+    last=items.filter(m=>!m.r&&!m.ed).pop();status();markRead();
     list.scrollTop=atEnd?list.scrollHeight:top;
     first=false;
   },()=>note('No access. Check the rules.'));
 }
-$('back').onclick=()=>{tone(300);stop?.();run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='Interext'};
+$('back').onclick=()=>{tone(300);stop?.();readSubs.forEach(f=>f());chat=null;run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='INTEREXT'};
 
 $('form').onsubmit=async e=>{
   e.preventDefault();
