@@ -284,6 +284,11 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} f
 import {getFirestore,collection,addDoc,doc,setDoc,getDocs,deleteDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyB2V_bZqhjVfIULMyUgr_ypXXVrYSVIzSE",authDomain:"groupchat-b5e32.firebaseapp.com",projectId:"groupchat-b5e32",storageBucket:"groupchat-b5e32.firebasestorage.app",messagingSenderId:"749140827621",appId:"1:749140827621:web:175135a9dae121390e230c"};
+// CALL RELAY: paste your TURN server entries between the [ ] below
+const TURN=[
+
+];
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},...TURN]};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id),note=t=>{$('note').textContent=t;clearTimeout(noteT);if(!/…|Recording/.test(t))noteT=setTimeout(()=>$('note').textContent='',3500)};
 let noteT;
@@ -862,18 +867,19 @@ async function connect(c,offer){
   c.stream=await navigator.mediaDevices.getUserMedia({audio:true,video:c.video});
   if(call!==c)return c.stream.getTracks().forEach(t=>t.stop());
   $('lv').srcObject=c.stream;$('lv').hidden=!c.video;
-  const pc=c.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  const pc=c.pc=new RTCPeerConnection(ICE);
   c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));
   c.chan=pc.createDataChannel('fx',{negotiated:true,id:0});c.chan.onmessage=e=>{$('rv').style.filter=looks[e.data]?.[1]||''};
   pc.ontrack=e=>$('rv').srcObject=e.streams[0];
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){clearTimeout(c.timer);$('call').classList.toggle('video',c.video);
-    if(!c.tick){const t0=Date.now();say('0:00');c.tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);say(Math.floor(n/60)+':'+String(n%60).padStart(2,'0'))},1000)}}if(pc.connectionState==='failed'){note('Call couldn’t connect on this network.');hang()}};
+    if(!c.tick){const t0=Date.now();say('0:00');c.tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);say(Math.floor(n/60)+':'+String(n%60).padStart(2,'0'))},1000)}}if(pc.connectionState==='failed'){noLink()}};
   if(offer)await pc.setRemoteDescription({type:'offer',sdp:offer});
   await pc.setLocalDescription(offer?await pc.createAnswer():await pc.createOffer());
   await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,3000)});
   if(call===c)await signalSend(c,{type:offer?'answer':'offer',sdp:pc.localDescription.sdp,video:c.video});
   if(!offer)c.offered=true;
 }
+const noLink=()=>{note(TURN.length?'Couldn’t connect. Check the relay details.':'Couldn’t connect. This network needs a call relay.');hang()};
 const fail=()=>{note('Call failed. Allow the microphone and camera.');hang()};
 function start(video){
   if(call||gc||!col)return;
@@ -889,11 +895,11 @@ function signal(m,ref,name){
     show(c,true);ring(true);navigator.vibrate?.([400,200,400]);c.timer=setTimeout(()=>hang(false),45000);
   }else if(call?.id===m.call){
     if(m.type==='end')hang(false);
-    else{call.answered=true;quiet();call.pc?.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(fail)}
+    else{call.answered=true;quiet();clearTimeout(call.timer);call.timer=setTimeout(noLink,30000);say('Connecting…');call.pc?.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(fail)}
   }
 }
 $('voicec').onclick=()=>start(false);$('videoc').onclick=()=>start(true);
-$('yes').onclick=()=>{const c=call;$('yes').hidden=true;$('mute').hidden=$('vox').hidden=false;$('filt').hidden=!c.video;quiet();clearTimeout(c.timer);c.timer=setTimeout(fail,30000);say('Connecting…');connect(c,c.sdp).catch(fail)};
+$('yes').onclick=()=>{const c=call;$('yes').hidden=true;$('mute').hidden=$('vox').hidden=false;$('filt').hidden=!c.video;quiet();clearTimeout(c.timer);c.timer=setTimeout(noLink,30000);say('Connecting…');connect(c,c.sdp).catch(fail)};
 $('no').onclick=()=>hang();
 $('mute').onclick=()=>{const t=call?.stream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('mute').classList.toggle('off',!t.enabled)}};
 const looks=[['None',''],['Noir','grayscale(1) contrast(1.3)'],['Warm','sepia(.5) saturate(1.6)'],['Cool','hue-rotate(20deg) saturate(1.3) brightness(1.05)'],['Vivid','saturate(2.2) contrast(1.15)'],['Alien','hue-rotate(90deg) saturate(2)'],['Negative','invert(1)'],['Blur','blur(12px)']];
@@ -949,7 +955,7 @@ async function gstart(video,id){
 }
 function peer(id,name){
   gc.peers.get(id)?.close();
-  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  const pc=new RTCPeerConnection(ICE);
   gc.peers.set(id,pc);gc.joined=true;gc.stream.getTracks().forEach(t=>pc.addTrack(t,gc.stream));
   tile(id,name);count();pc.ontrack=e=>tile(id,name,e.streams[0]);
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')drop(id,pc)};
