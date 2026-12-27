@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Interext</title>
 <meta name="apple-mobile-web-app-title" content="Interext">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap">
 <style>
-:root{--bg:#000000;--panel:#1b1b1d;--fg:#ffffff;--acc:#d71921;--mine:#ffffff;--r:22px}
+:root{--bg:#ffffff;--panel:#eef0f4;--fg:#111111;--acc:#5b4df0;--mine:#ffffff;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg) center/cover;color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -99,11 +99,55 @@ form.glass{margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:8px;bor
 .m audio{display:block;max-width:220px}
 .shake{animation:shake .5s 2}
 @keyframes shake{25%{translate:-12px 0}75%{translate:12px 0}}
+body{background-image:none}
+#title,#splash h1{font:34px 'Grand Hotel',cursive;letter-spacing:0}
+header.glass{margin:0;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid #8883;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;background:var(--bg)}
+header .logo,header button{box-shadow:none}
+header .logo{display:none}
+header button{background:none}
+#home,#list,#form,header,#replying{width:100%;max-width:600px;margin-inline:auto}
+.row,#home button.row{background:none;border:0;box-shadow:none;border-radius:14px;padding:8px 4px;margin:0;backdrop-filter:none}
+.av{width:56px;height:56px}
+body.home #back,body.home #form{display:none!important}
+body.home #list{padding:0 0 100px;gap:0}
+.stories{gap:14px;padding:12px;border-bottom:1px solid #8883}
+.stories button{width:76px;background:none;border:0;padding:0;font-size:12px;overflow:hidden}
+.ring{width:72px;height:72px;margin:0 auto 4px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#d62976,#4f5bd5)}
+.ring>*{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);object-fit:cover;background:var(--panel);display:grid;place-items:center;font-size:24px}
+.card{flex:none;border-bottom:1px solid #8883;padding-bottom:12px;animation:pop .4s}
+.card>div{padding:4px 12px}
+.card .head{display:flex;gap:10px;align-items:center;padding:10px 12px;font-weight:600}
+.head .av{width:34px;height:34px}
+.head button{margin-left:auto}
+.card button{background:none;padding:4px 8px 4px 0}
+.card .act button{font-size:27px}
+.card>img{display:block;width:100%;max-height:75vh;object-fit:cover;touch-action:manipulation}
+.card .big{font-size:22px;padding:28px 16px}
+.dim{opacity:.55;font-size:12px}
+.empty{text-align:center;opacity:.6;padding:60px 20px}
+#tabs{display:none;left:14px;right:14px;translate:none;justify-content:space-around;max-width:420px;margin:auto}
+body.home #tabs,#home:not([hidden])~#tabs{display:flex}
+#tabs button,#tabs button:first-child{background:none;padding:8px 14px;box-shadow:none;border:0;backdrop-filter:none;color:var(--fg)}
+#look{padding-inline:max(14px,calc(50% - 300px))}
+#look h2{justify-content:flex-start;align-items:center;gap:12px;font-size:28px}
+#look h2 button{width:42px}
+#me{display:flex;gap:14px;align-items:center;margin-top:16px;padding:14px;border-radius:24px;background:var(--panel)}
+#look section>*:not(div)::after{content:"›";opacity:.4;font-size:22px;margin-left:8px}
+#look section>label:has(input[type=range])::after,#look section>label:has(select)::after{content:none}
+#look label:has(input[type=file]){cursor:pointer}
+#look input[type=file]{display:none}
+#look section>label>:is(input,select){margin-left:auto}
+#look section>button{justify-content:space-between}
+#look input[type=color]{width:32px;height:32px;border-radius:50%;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border-radius:50%;border:2px solid #8886}
+#look section div button{border-radius:99px;background:var(--bg)}
+input[type=range]{accent-color:var(--acc)}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="0 0 104 104" class="logo"><circle cx="20" cy="4" r="3.3" fill="currentColor"/><circle cx="28" cy="4" r="3.3" fill="currentColor"/><circle cx="36" cy="4" r="3.3" fill="currentColor"/><circle cx="44" cy="4" r="3.3" fill="currentColor"/><circle cx="52" cy="4" r="3.3" fill="currentColor"/><circle cx="60" cy="4" r="3.3" fill="currentColor"/><circle cx="68" cy="4" r="3.3" fill="currentColor"/><circle cx="76" cy="4" r="3.3" fill="currentColor"/><circle cx="84" cy="4" r="3.3" fill="currentColor"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/><circle cx="92" cy="12" r="3.3" fill="currentColor"/><circle cx="4" cy="20" r="3.3" fill="currentColor"/><circle cx="28" cy="20" r="3.3" fill="currentColor"/><circle cx="36" cy="20" r="3.3" fill="currentColor"/><circle cx="76" cy="20" r="3.3" fill="currentColor"/><circle cx="100" cy="20" r="3.3" fill="currentColor"/><circle cx="4" cy="28" r="3.3" fill="currentColor"/><circle cx="28" cy="28" r="3.3" fill="currentColor"/><circle cx="36" cy="28" r="3.3" fill="currentColor"/><circle cx="68" cy="28" r="3.3" fill="currentColor"/><circle cx="100" cy="28" r="3.3" fill="currentColor"/><circle cx="4" cy="36" r="3.3" fill="currentColor"/><circle cx="60" cy="36" r="3.3" fill="currentColor"/><circle cx="100" cy="36" r="3.3" fill="currentColor"/><circle cx="4" cy="44" r="3.3" fill="currentColor"/><circle cx="52" cy="44" r="3.3" fill="currentColor"/><circle cx="100" cy="44" r="3.3" fill="currentColor"/><circle cx="4" cy="52" r="3.3" fill="currentColor"/><circle cx="44" cy="52" r="3.3" fill="currentColor"/><circle cx="100" cy="52" r="3.3" fill="currentColor"/><circle cx="4" cy="60" r="3.3" fill="currentColor"/><circle cx="36" cy="60" r="3.3" fill="currentColor"/><circle cx="68" cy="60" r="3.3" fill="#d71921"/><circle cx="76" cy="60" r="3.3" fill="#d71921"/><circle cx="100" cy="60" r="3.3" fill="currentColor"/><circle cx="4" cy="68" r="3.3" fill="currentColor"/><circle cx="28" cy="68" r="3.3" fill="currentColor"/><circle cx="68" cy="68" r="3.3" fill="#d71921"/><circle cx="76" cy="68" r="3.3" fill="#d71921"/><circle cx="100" cy="68" r="3.3" fill="currentColor"/><circle cx="12" cy="76" r="3.3" fill="currentColor"/><circle cx="92" cy="76" r="3.3" fill="currentColor"/><circle cx="20" cy="84" r="3.3" fill="currentColor"/><circle cx="44" cy="84" r="3.3" fill="currentColor"/><circle cx="52" cy="84" r="3.3" fill="currentColor"/><circle cx="60" cy="84" r="3.3" fill="currentColor"/><circle cx="68" cy="84" r="3.3" fill="currentColor"/><circle cx="76" cy="84" r="3.3" fill="currentColor"/><circle cx="84" cy="84" r="3.3" fill="currentColor"/><circle cx="20" cy="92" r="3.3" fill="currentColor"/><circle cx="36" cy="92" r="3.3" fill="currentColor"/><circle cx="20" cy="100" r="3.3" fill="currentColor"/><circle cx="28" cy="100" r="3.3" fill="currentColor"/></svg><h1>INTEREXT</h1><p>Tap to open</p></div>
-<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 104 104" class="logo"><circle cx="20" cy="4" r="3.3" fill="currentColor"/><circle cx="28" cy="4" r="3.3" fill="currentColor"/><circle cx="36" cy="4" r="3.3" fill="currentColor"/><circle cx="44" cy="4" r="3.3" fill="currentColor"/><circle cx="52" cy="4" r="3.3" fill="currentColor"/><circle cx="60" cy="4" r="3.3" fill="currentColor"/><circle cx="68" cy="4" r="3.3" fill="currentColor"/><circle cx="76" cy="4" r="3.3" fill="currentColor"/><circle cx="84" cy="4" r="3.3" fill="currentColor"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/><circle cx="92" cy="12" r="3.3" fill="currentColor"/><circle cx="4" cy="20" r="3.3" fill="currentColor"/><circle cx="28" cy="20" r="3.3" fill="currentColor"/><circle cx="36" cy="20" r="3.3" fill="currentColor"/><circle cx="76" cy="20" r="3.3" fill="currentColor"/><circle cx="100" cy="20" r="3.3" fill="currentColor"/><circle cx="4" cy="28" r="3.3" fill="currentColor"/><circle cx="28" cy="28" r="3.3" fill="currentColor"/><circle cx="36" cy="28" r="3.3" fill="currentColor"/><circle cx="68" cy="28" r="3.3" fill="currentColor"/><circle cx="100" cy="28" r="3.3" fill="currentColor"/><circle cx="4" cy="36" r="3.3" fill="currentColor"/><circle cx="60" cy="36" r="3.3" fill="currentColor"/><circle cx="100" cy="36" r="3.3" fill="currentColor"/><circle cx="4" cy="44" r="3.3" fill="currentColor"/><circle cx="52" cy="44" r="3.3" fill="currentColor"/><circle cx="100" cy="44" r="3.3" fill="currentColor"/><circle cx="4" cy="52" r="3.3" fill="currentColor"/><circle cx="44" cy="52" r="3.3" fill="currentColor"/><circle cx="100" cy="52" r="3.3" fill="currentColor"/><circle cx="4" cy="60" r="3.3" fill="currentColor"/><circle cx="36" cy="60" r="3.3" fill="currentColor"/><circle cx="68" cy="60" r="3.3" fill="#d71921"/><circle cx="76" cy="60" r="3.3" fill="#d71921"/><circle cx="100" cy="60" r="3.3" fill="currentColor"/><circle cx="4" cy="68" r="3.3" fill="currentColor"/><circle cx="28" cy="68" r="3.3" fill="currentColor"/><circle cx="68" cy="68" r="3.3" fill="#d71921"/><circle cx="76" cy="68" r="3.3" fill="#d71921"/><circle cx="100" cy="68" r="3.3" fill="currentColor"/><circle cx="12" cy="76" r="3.3" fill="currentColor"/><circle cx="92" cy="76" r="3.3" fill="currentColor"/><circle cx="20" cy="84" r="3.3" fill="currentColor"/><circle cx="44" cy="84" r="3.3" fill="currentColor"/><circle cx="52" cy="84" r="3.3" fill="currentColor"/><circle cx="60" cy="84" r="3.3" fill="currentColor"/><circle cx="68" cy="84" r="3.3" fill="currentColor"/><circle cx="76" cy="84" r="3.3" fill="currentColor"/><circle cx="84" cy="84" r="3.3" fill="currentColor"/><circle cx="20" cy="92" r="3.3" fill="currentColor"/><circle cx="36" cy="92" r="3.3" fill="currentColor"/><circle cx="20" cy="100" r="3.3" fill="currentColor"/><circle cx="28" cy="100" r="3.3" fill="currentColor"/></svg><span id="title">INTEREXT</span></span><span><button id="snd"></button><button id="out" hidden>⎋</button></span></header>
+<div id="splash"><svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><h1>Interext</h1><p>Tap to open</p></div>
+<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><span id="title">Interext</span></span><span><button id="snd"></button><button id="out" hidden>⎋</button></span></header>
 <div id="gate">
   <button id="in" class="main" disabled>Loading…</button>
   <input id="pass" type="password" placeholder="Group password" hidden>
@@ -115,9 +159,10 @@ form.glass{margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:8px;bor
   <div id="replying" class="glass" hidden><span></span> <button id="cancel" type="button">✕</button></div>
   <form id="form" class="glass"><button type="button" class="round" id="plus">＋</button><input id="photo" type="file" accept="image/*" hidden><input id="text" maxlength="1000" placeholder="Message" autocomplete="off"><button class="main">↑</button></form>
 </div>
-<nav id="tabs"><button id="feedb">📰 Feed</button><button id="chats">💬 Chats</button><button id="style">⚙️ Settings</button></nav>
+<nav id="tabs"><button id="feedb" aria-label="Home"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></button><button id="chats" aria-label="Chats"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3 2 10l8 3 3 8zM10 13 22 3"/></svg></button><button id="create" aria-label="Create"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="style" aria-label="Settings"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg></button></nav>
 <div id="look" hidden>
-<h2>Settings <button id="done" class="main">Done</button></h2>
+<h2><button id="done">‹</button>Settings</h2>
+<div id="me"></div>
 <p>Appearance</p><section>
 <div><button data-p="#000000,#1b1b1d,#ffffff,#d71921,#ffffff">Nothing</button><button data-p="#0b1020,#1c2540,#eef2ff,#3b82f6,#ffffff">Midnight</button><button data-p="#f2f2ef,#ffffff,#111111,#111111,#ffffff">Paper</button><button data-p="#07140f,#12281f,#eafff5,#2ee6a6,#04110b">Mint</button></div>
 <label><i style="background:#5856d6">🎨</i>Background<input type="color" data-v="bg"></label>
@@ -174,7 +219,7 @@ function paint(){
   const g=+(theme.g??50);$('glass').value=g;
   css.setProperty('--op',(15+g*.6)+'%');css.setProperty('--blur',(4+g*.3)+'px');
   $('size').value=theme.s||16;document.body.style.fontSize=(theme.s||16)+'px';
-  document.body.classList.toggle('dots',theme.dots!==false);
+  document.body.classList.toggle('dots',theme.dots===true);
   document.body.style.backgroundImage=wall?`url(${wall})`:'';
 }
 const set=(k,v)=>{theme[k]=v;save('theme',JSON.stringify(theme));paint()};
@@ -182,13 +227,21 @@ document.querySelectorAll('[data-v]').forEach(i=>i.oninput=()=>set(i.dataset.v,i
 $('round').oninput=e=>set('r',e.target.value);
 $('font').onchange=e=>set('font',e.target.value);
 $('glass').oninput=e=>set('g',e.target.value);
-$('chats').onclick=()=>{$('look').hidden=true;$('home').scrollTo({top:0,behavior:'smooth'})};
+$('chats').onclick=()=>{$('look').hidden=true;if(!$('chat').hidden)$('back').click()};
+$('create').onclick=()=>{
+  if(!document.body.classList.contains('home'))$('feedb').click();
+  sheet([['🖼️ Photo post',()=>{storyNext=false;blurNext=false;$('photo').click()}],['⭕ Story',addStory],['✍️ Text post',()=>{const t=prompt('What’s happening?')?.trim();if(t)post({text:t})}]]);
+};
 $('size').oninput=e=>set('s',e.target.value);
-$('dotsb').onclick=()=>set('dots',theme.dots===false);
+$('dotsb').onclick=()=>set('dots',theme.dots!==true);
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const c=b.dataset.p.split(',');Object.assign(theme,{bg:c[0],panel:c[1],fg:c[2],acc:c[3]});set('mine',c[4])});
 $('rr').onclick=()=>{receipts=!receipts;save('rr',receipts?'on':'off');note('Read receipts '+(receipts?'on':'off'))};
 $('reset').onclick=()=>{theme={};wall='';save('theme','{}');save('wall','');paint()};
-$('style').onclick=()=>$('look').hidden=!$('look').hidden;
+$('style').onclick=()=>{
+  const info=el('div'),n=profile.name||'You';
+  info.append(el('b','',n),el('div','dim',profile.username?'@'+profile.username:'No username yet'));
+  $('me').replaceChildren(safe(pfp)?pic(pfp,'av'):el('span','av',n[0]),info);$('look').hidden=false;
+};
 $('done').onclick=()=>$('look').hidden=true;
 paint();
 
@@ -226,7 +279,8 @@ pick('photo',async f=>{
   note('Sending photo…');
   const img=await shrink(f,900);
   if(img.length>500000)return note('That photo is too big.');
-  await send({img,re:reply,blur:blurNext,...(storyNext?{story:true,ttl:864e5}:{})});storyNext=false;clearReply();note('');
+  const text=feed&&!storyNext?prompt('Add a caption')?.trim():'';
+  await send({img,text,re:reply,blur:blurNext,...(storyNext?{story:true,ttl:864e5}:{})});storyNext=false;clearReply();note('');
 });
 
 async function makeKey(password){
@@ -431,7 +485,7 @@ labels();
 async function enter(){
   $('gate').hidden=true;note('');
   try{
-    await loadPeople();entered=true;renderHome();$('home').hidden=false;beat();
+    await loadPeople();entered=true;renderHome();$('home').hidden=false;beat();$('feedb').click();
     onSnapshot(collection(db,'presence'),q=>{online={};q.forEach(d=>online[d.id]=d.data({serverTimestamps:'estimate'}).at.toMillis());paintOnline()},()=>{});
   }catch{note('No access. Update the rules.')}
 }
@@ -500,7 +554,39 @@ function addRow(box,name,img,ref,id){
     last.textContent=m.r?'Reacted':m.img?'📷 Photo':String(m.text||'').slice(0,34);
   }));
 }
+function addStory(){storyNext=true;blurNext=false;$('photo').click()}
+const face=(m,cls)=>safe(m.pfp)?pic(m.pfp,cls):el('span',cls,m.name[0]);
+function storyBar(shown){
+  const bar=el('div','stories');
+  const circle=(inner,label,fn)=>{const c=el('button'),r=el('div','ring');r.append(inner);c.append(r,label);c.onclick=fn;bar.append(c)};
+  circle(el('span','','＋'),'Your story',addStory);
+  shown.filter(m=>m.story&&safe(m.img)).reverse().forEach(m=>circle(face(m,''),m.name,()=>{const v=el('div');v.id='story';v.append(pic(m.img,''));v.onclick=()=>v.remove();document.body.append(v)}));
+  return bar;
+}
+function cards(shown,reacts){
+  const posts=shown.filter(m=>!m.story&&!m.cm).reverse();
+  if(!posts.length)return [el('div','empty','No posts yet. Tap ＋ to share the first one.')];
+  return posts.map(m=>{
+    const card=el('div','card'),head=el('div','head'),act=el('div','act');
+    const mine=reacts.get(m.id)?.get(auth.currentUser.uid),likes=[...(reacts.get(m.id)?.values()||[])].filter(v=>v==='❤️').length;
+    const like=()=>post({r:m.id,e:mine?'':'❤️'});
+    const comment=()=>{const t=prompt('Add a comment')?.trim();if(t)post({cm:m.id,text:t})};
+    const btn=(box,label,fn)=>{const b=el('button','',label);b.onclick=fn;box.append(b)};
+    head.append(face(m,'av'),m.name);
+    if(m.uid===auth.currentUser.uid)btn(head,'•••',()=>sheet([['🗑️ Delete post',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]]));
+    card.append(head);
+    if(safe(m.img)){const i=pic(m.img,m.blur?'blur':'');i.ondblclick=()=>{if(!mine)like()};if(m.blur)i.onclick=()=>i.classList.toggle('show');card.append(i)}
+    else card.append(el('div','big',m.text||''));
+    btn(act,mine?'❤️':'♡',like);btn(act,'💬',comment);
+    card.append(act,el('div','',likes+(likes===1?' like':' likes')));
+    if(safe(m.img)&&m.text){const c=el('div');c.append(el('b','',m.name+' '),m.text);card.append(c)}
+    shown.filter(c=>c.cm===m.id).forEach(c=>{const d=el('div');d.append(el('b','',c.name+' '),c.text);card.append(d)});
+    card.append(el('div','dim',m.at.toLocaleDateString([], {day:'numeric',month:'long'})));
+    return card;
+  });
+}
 function openChat(name,ref,isFeed){
+  document.body.classList.toggle('home',!!isFeed);
   feed=!!isFeed;stop?.();readSubs.forEach(f=>f());
   tone(600);col=ref;first=true;clearReply();
   $('title').textContent=name;$('home').hidden=true;$('chat').hidden=false;$('back').hidden=false;$('list').replaceChildren();
@@ -521,20 +607,15 @@ function openChat(name,ref,isFeed){
     const all=items.filter(m=>!m.r&&!m.ed);
     all.filter(m=>expired(m)&&m.uid===auth.currentUser.uid).forEach(m=>deleteDoc(doc(ref,m.id)).catch(()=>{}));
     const shown=all.filter(m=>!!m.post===feed&&!expired(m)).map(m=>{const t=edits.get(m.uid+m.id);return t?{...m,text:t,edited:true}:m});
-    const nodes=(feed?shown.filter(m=>!m.story).reverse():shown).map(m=>bubble(m,reacts.get(m.id)));
-    if(feed){
-      const bar=el('div','stories');
-      shown.filter(m=>m.story&&safe(m.img)).forEach(m=>{const c=el('button','',m.name);c.onclick=()=>{const v=el('div');v.id='story';v.append(pic(m.img,''));v.onclick=()=>v.remove();document.body.append(v)};bar.append(c)});
-      nodes.unshift(bar);
-    }
-    list.replaceChildren(...nodes);
+    if(feed)list.replaceChildren(storyBar(shown),...cards(shown,reacts));
+    else list.replaceChildren(...shown.map(m=>bubble(m,reacts.get(m.id))));
     last=feed?null:shown.at(-1);status();markRead();
     list.scrollTop=feed?top:atEnd?list.scrollHeight:top;
     first=false;
   },()=>note('No access. Check the rules.'));
 }
-$('feedb').onclick=()=>openChat('FEED',collection(db,'messages'),true);
-$('back').onclick=()=>{tone(300);stop?.();readSubs.forEach(f=>f());chat=null;$('title').classList.remove('on');run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='INTEREXT'};
+$('feedb').onclick=()=>openChat('Interext',collection(db,'messages'),true);
+$('back').onclick=()=>{document.body.classList.remove('home');tone(300);stop?.();readSubs.forEach(f=>f());chat=null;$('title').classList.remove('on');run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='Interext'};
 
 $('form').onsubmit=async e=>{
   e.preventDefault();
