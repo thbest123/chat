@@ -205,6 +205,11 @@ form .main,form .round{width:38px;height:38px;padding:0;flex:none;align-self:cen
 #call>div{position:relative;text-align:center;text-shadow:0 1px 6px #000}#who{font-size:32px}
 #call button{width:76px;height:76px;margin:0 12px;padding:0;background:#fff3;color:#fff;font-size:14px}
 #call #yes{background:#34c759}#call #no{background:#ff3b30}#call button.off{background:#fff;color:#000}
+.fx{position:fixed;z-index:11;pointer-events:none;width:9px;height:9px;border-radius:2px}
+.fx.heart{width:80px;height:80px;margin:-40px;fill:#ff2d55}
+.row.unread small{opacity:1;font-weight:700}.row.unread::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--acc);margin-left:auto}
+#home .daily{width:100%;border-radius:20px;padding:16px;margin-bottom:12px;text-align:left;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:700;font-size:19px}.daily small{display:block;font-size:12px;opacity:.75}
+form .main.fly{animation:fly .4s}@keyframes fly{40%{translate:0 -14px;scale:1.2}}
 </style>
 </head>
 <body>
@@ -459,7 +464,8 @@ function bubble(m,reacts){
   if(m.show>Date.now())m={...m,text:'Opens '+new Date(m.show).toLocaleDateString()};
   if(m.until)m={...m,text:''+m.text+': '+Math.max(0,Math.ceil((m.until-Date.now())/864e5))+' days to go'};
   if(typeof m.audio==='string'&&m.audio.startsWith('data:audio/')){const a=el('audio');a.controls=true;a.src=m.audio;a.onpointerdown=e=>e.stopPropagation();b.append(a)}
-  b.ondblclick=()=>post({r:m.id,e:'❤️'});
+  b.ondblclick=e=>{heart(e);post({r:m.id,e:'❤️'})};
+  if(b.classList.contains('new')&&party.test(m.text||''))confetti();
   if(m.re)b.append(el('div','quote',m.re.name+': '+m.re.text));
   String(m.text||'').split(/(https:\/\/\S+)/).forEach((part,n)=>{
     if(n%2){const a=el('a','',part);a.href=part;a.target='_blank';a.rel='noopener noreferrer';b.append(a)}
@@ -603,7 +609,10 @@ function renderHome(){
   me.onclick=setUsername;
   nm.onclick=async()=>{const n=(await ask('Display name',[['Your name',profile.name]],'Save'))?.[0].slice(0,24);if(n){await saveMe({name:n});renderHome()}};
   bar.append(me,nm);find.id='find';find.placeholder='Search friends or add by username';
-  $('home').replaceChildren(bar,find,list);
+  const day=el('button','daily',questions[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%questions.length]);
+  day.prepend(el('small','','Today’s question'));
+  day.onclick=()=>{openChat('Group chat',collection(db,'messages'));startReply({name:'Today’s question',text:day.lastChild.textContent})};
+  $('home').replaceChildren(bar,day,find,list);
   const draw=()=>{
     previews.forEach(f=>f());previews=[];list.replaceChildren();
     const q=find.value.trim().toLowerCase().replace('@','');
@@ -633,13 +642,14 @@ function addRow(box,name,img,ref,id){
   row.style.animationDelay=box.children.length*60+'ms';
   info.append(last);
   row.append(safe(img)?pic(img,'av'):el('span','av',name[0]),info);
-  row.onclick=()=>openChat(name,ref);
+  row.onclick=()=>{row.classList.remove('unread');openChat(name,ref)};
   if(id){row.dataset.u=id;info.classList.toggle('on',isOn(id))}
   box.append(row);
   previews.push(onSnapshot(query(ref,orderBy('at','desc'),limit(1)),async s=>{
     if(!s.docs[0])return;
     const m=await open(s.docs[0]);
     if(m.call){last.textContent='Call';if(id)signal(m,ref,name);return}
+    row.classList.toggle('unread',m.uid!==uid()&&m.at>+(load('seen'+ref.path)||0)&&!(col?.path===ref.path&&!feed));
     last.textContent=m.r?'Reacted':m.img?'Photo':String(m.text||'').slice(0,34);
   }));
 }
@@ -694,6 +704,23 @@ $('eds').onclick=()=>{
 $('cmx').onclick=()=>$('cm').hidden=true;
 $('cmf').onsubmit=e=>{e.preventDefault();const text=$('cmi').value.trim();if(text){$('cmi').value='';post({cm:cmId,text})}};
 const face=(m,cls)=>safe(m.pfp)?pic(m.pfp,cls):el('span',cls,m.name[0]);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function confetti(){
+  if(calm())return;
+  for(let i=0;i<60;i++){
+    const p=el('i','fx');p.style.cssText=`left:${Math.random()*100}vw;top:-12px;background:hsl(${Math.random()*360} 90% 60%)`;document.body.append(p);
+    p.animate([{transform:'none'},{transform:`translate(${Math.random()*120-60}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1300+Math.random()*1200,easing:'ease-in'}).onfinish=()=>p.remove();
+  }
+}
+function heart(e){
+  tone(600,.15,.12,1200);if(calm())return;
+  const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 24 24');h.setAttribute('class','fx heart');
+  h.innerHTML='<path d="M12 21C5 15.5 2.5 12.5 2.5 8.5a5 5 0 0 1 9.5-2.3 5 5 0 0 1 9.500 2.300c0 4-2.500 7-9.500 12.500z"/>';
+  h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';document.body.append(h);
+  h.animate([{transform:'scale(0)'},{transform:'scale(1.2)',offset:.35},{transform:'translateY(-80px) scale(.9)',opacity:0}],900).onfinish=()=>h.remove();
+}
+const party=/congrats|happy birthday|let.?s go+/i;
+const questions=['What made you laugh today?','What song is stuck in your head?','Best food you had this week?','If you could be anywhere right now, where?','What are you looking forward to?','Which film could you watch forever?','What’s a small win you had lately?','Pineapple on pizza: yes or no?','What superpower would you pick?','What did you learn this week?'];
 function view(src,ms){const v=el('div');v.id='story';v.append(pic(src,''));v.onclick=()=>v.remove();document.body.append(v);if(ms)setTimeout(()=>v.remove(),ms)}
 function thread(shown,reacts){
   let prev;
@@ -730,7 +757,7 @@ function cards(shown,reacts){
     head.append(face(m,'av'),m.name);
     if(m.uid===auth.currentUser.uid)btn(head,'•••',()=>sheet([['Delete post',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]]));
     card.append(head);
-    if(safe(m.img)){const i=pic(m.img,m.blur?'blur':'');i.ondblclick=()=>{if(!liked)like()};if(m.blur)i.onclick=()=>i.classList.toggle('show');card.append(i)}
+    if(safe(m.img)){const i=pic(m.img,m.blur?'blur':'');i.ondblclick=e=>{heart(e);if(!liked)like()};if(m.blur)i.onclick=()=>i.classList.toggle('show');card.append(i)}
     else card.append(el('div','big',m.text||''));
     const icon=(d,cls,label,fn)=>{const b=el('button',cls);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';b.ariaLabel=label;b.onclick=fn;act.append(b)};
     icon('M12 21C5 15.500 2.500 12.500 2.500 8.500a5 5 0 0 1 9.500-2.300 5 5 0 0 1 9.500 2.300c0 4-2.500 7-9.500 12.500z',liked?'liked':'','Like',like);
@@ -770,7 +797,7 @@ function openChat(name,ref,isFeed){
     const shown=all.filter(m=>!m.call&&!!m.post===feed&&!expired(m)).map(m=>{const t=edits.get(m.uid+m.id);return t?{...m,text:t,edited:true}:m});
     if(feed)list.replaceChildren(storyBar(shown),...cards(shown,reacts));
     else list.replaceChildren(...thread(shown,reacts));
-    last=feed?null:shown.at(-1);status();markRead();
+    last=feed?null:shown.at(-1);status();markRead();if(!feed)save('seen'+ref.path,Date.now());
     list.scrollTop=feed?top:atEnd?list.scrollHeight:top;
     first=false;
   },()=>note('No access. Check the rules.'));
@@ -834,6 +861,7 @@ $('form').onsubmit=async e=>{
   const text=$('text').value.trim(),re=reply;
   if(!text)return;
   $('text').value='';clearReply();
+  const go=$('form').querySelector('.main');go.classList.remove('fly');void go.offsetWidth;go.classList.add('fly');
   try{await send({text,re});tone(520,.12,.1,880)}catch{$('text').value=text;note('Message not sent.')}
 };
 </script>
