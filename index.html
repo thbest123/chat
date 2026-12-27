@@ -214,6 +214,8 @@ form .main.fly{animation:fly .4s}@keyframes fly{40%{translate:0 -14px;scale:1.2}
 #orb{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:60px;font-weight:600;background:linear-gradient(#8e96ad,#565b6e);animation:ring 1.8s infinite}
 @keyframes ring{from{box-shadow:0 0 0 0 #ffffff55}to{box-shadow:0 0 0 45px #fff0}}
 #call.video #orb{visibility:hidden}#call button{width:70px;height:70px;margin:0 5px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:13px}
+#note{z-index:12}#call video{transform:translateZ(0)}#call #lv{transform:scaleX(-1) translateZ(0)}
+.m.missed:not(.me){color:#ff3b30;font-weight:600}.row.missed small{color:#ff3b30;opacity:1}
 </style>
 </head>
 <body>
@@ -470,6 +472,7 @@ function bubble(m,reacts){
   if(typeof m.audio==='string'&&m.audio.startsWith('data:audio/')){const a=el('audio');a.controls=true;a.src=m.audio;a.onpointerdown=e=>e.stopPropagation();b.append(a)}
   b.ondblclick=e=>{heart(e);post({r:m.id,e:'❤️'})};
   if(b.classList.contains('new')&&party.test(m.text||''))confetti();
+  if(m.missed){b.classList.add('missed');if(b.classList.contains('new')&&m.uid!==auth.currentUser.uid)note(m.text+' from '+m.name)}
   if(m.re)b.append(el('div','quote',m.re.name+': '+m.re.text));
   String(m.text||'').split(/(https:\/\/\S+)/).forEach((part,n)=>{
     if(n%2){const a=el('a','',part);a.href=part;a.target='_blank';a.rel='noopener noreferrer';b.append(a)}
@@ -654,6 +657,7 @@ function addRow(box,name,img,ref,id){
     const m=await open(s.docs[0]);
     if(m.call){last.textContent='Call';if(id)signal(m,ref,name);return}
     row.classList.toggle('unread',m.uid!==uid()&&m.at>+(load('seen'+ref.path)||0)&&!(col?.path===ref.path&&!feed));
+    row.classList.toggle('missed',!!m.missed&&m.uid!==uid());
     last.textContent=m.r?'Reacted':m.img?'Photo':String(m.text||'').slice(0,34);
   }));
 }
@@ -814,6 +818,20 @@ $('down').onclick=()=>$('list').scrollTo({top:$('list').scrollHeight,behavior:'s
 $('pass').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
 let call=null;
 const heard=new Set();
+let ringer,beats=[];
+function quiet(){clearInterval(ringer);beats.forEach(clearTimeout);beats=[]}
+function ring(incoming){
+  quiet();
+  const play=()=>{
+    beats=(incoming?[659,988,1319,1175,0,988,1319,1568,0,1319]:[440,0,440]).map((f,i)=>setTimeout(()=>{
+      if(!f)return;
+      tone(f,incoming?.45:.3,incoming?.2:.06);if(incoming)tone(f*2,.12,.05);
+    },i*(incoming?140:220)));
+    if(incoming)navigator.vibrate?.([300,150,300]);
+  };
+  play();ringer=setInterval(play,incoming?2200:3000);
+}
+addEventListener('pointerdown',()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()},{once:true});
 const say=t=>$('state').textContent=t;
 const signalSend=(c,x)=>send({call:c.id,ttl:6e4,...x},c.ref).then(d=>c.docs.push(d));
 function show(c,incoming){
@@ -822,7 +840,8 @@ function show(c,incoming){
   $('mute').classList.remove('off');say(incoming?(c.video?'Incoming video call':'Incoming call'):'Calling…');
 }
 function hang(tell=true){
-  const c=call;if(!c)return;call=null;clearTimeout(c.timer);clearInterval(c.tick);c.undo?.();
+  const c=call;if(!c)return;call=null;quiet();
+  if(c.offered&&!c.answered)send({text:'Missed '+(c.video?'video':'voice')+' call',missed:true},c.ref).catch(()=>{});clearTimeout(c.timer);clearInterval(c.tick);c.undo?.();
   c.stream?.getTracks().forEach(t=>t.stop());c.pc?.close();$('rv').srcObject=$('lv').srcObject=null;$('call').hidden=true;
   if(tell)signalSend(c,{type:'end'}).catch(()=>{});
   setTimeout(()=>c.docs.forEach(d=>deleteDoc(d).catch(()=>{})),5000);
@@ -841,26 +860,27 @@ async function connect(c,offer){
   await pc.setLocalDescription(offer?await pc.createAnswer():await pc.createOffer());
   await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,3000)});
   if(call===c)await signalSend(c,{type:offer?'answer':'offer',sdp:pc.localDescription.sdp,video:c.video});
+  if(!offer)c.offered=true;
 }
 const fail=()=>{note('Call failed. Allow the microphone and camera.');hang()};
 function start(video){
   if(call||!col)return;
   const c=call={id:crypto.randomUUID(),ref:col,name:$('title').textContent,video,docs:[]};
-  show(c);c.timer=setTimeout(()=>{note('No answer.');hang()},45000);connect(c).catch(fail);
+  show(c);ring(false);c.timer=setTimeout(()=>{note('No answer.');hang()},45000);connect(c).catch(fail);
 }
 function signal(m,ref,name){
   if(m.uid===uid()||heard.has(m.id)||Date.now()-m.at>45000)return;heard.add(m.id);
   if(m.type==='offer'){
     if(call)return;
     const c=call={id:m.call,ref,name,video:!!m.video,sdp:m.sdp,docs:[]};
-    show(c,true);tone(700,.6,.2);navigator.vibrate?.([400,200,400]);c.timer=setTimeout(()=>hang(false),45000);
+    show(c,true);ring(true);navigator.vibrate?.([400,200,400]);c.timer=setTimeout(()=>hang(false),45000);
   }else if(call?.id===m.call){
     if(m.type==='end')hang(false);
-    else call.pc?.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(fail);
+    else{call.answered=true;quiet();call.pc?.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(fail)}
   }
 }
 $('voicec').onclick=()=>start(false);$('videoc').onclick=()=>start(true);
-$('yes').onclick=()=>{const c=call;$('yes').hidden=true;$('mute').hidden=false;clearTimeout(c.timer);c.timer=setTimeout(fail,30000);say('Connecting…');connect(c,c.sdp).catch(fail)};
+$('yes').onclick=()=>{const c=call;$('yes').hidden=true;$('mute').hidden=$('vox').hidden=false;$('filt').hidden=!c.video;quiet();clearTimeout(c.timer);c.timer=setTimeout(fail,30000);say('Connecting…');connect(c,c.sdp).catch(fail)};
 $('no').onclick=()=>hang();
 $('mute').onclick=()=>{const t=call?.stream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('mute').classList.toggle('off',!t.enabled)}};
 const looks=[['None',''],['Noir','grayscale(1) contrast(1.3)'],['Warm','sepia(.5) saturate(1.6)'],['Cool','hue-rotate(20deg) saturate(1.3) brightness(1.05)'],['Vivid','saturate(2.2) contrast(1.15)'],['Alien','hue-rotate(90deg) saturate(2)'],['Negative','invert(1)'],['Blur','blur(12px)']];
