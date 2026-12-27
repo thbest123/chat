@@ -210,6 +210,10 @@ form .main,form .round{width:38px;height:38px;padding:0;flex:none;align-self:cen
 .row.unread small{opacity:1;font-weight:700}.row.unread::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--acc);margin-left:auto}
 #home .daily{width:100%;border-radius:20px;padding:16px;margin-bottom:12px;text-align:left;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:700;font-size:19px}.daily small{display:block;font-size:12px;opacity:.75}
 form .main.fly{animation:fly .4s}@keyframes fly{40%{translate:0 -14px;scale:1.2}}
+#call{background:linear-gradient(160deg,#0a3d91,#3b1d75,#0c0d11,#0a3d91);background-size:300% 300%;animation:flow 12s ease infinite}@keyframes flow{50%{background-position:100% 100%}}
+#orb{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:60px;font-weight:600;background:linear-gradient(#8e96ad,#565b6e);animation:ring 1.8s infinite}
+@keyframes ring{from{box-shadow:0 0 0 0 #ffffff55}to{box-shadow:0 0 0 45px #fff0}}
+#call.video #orb{visibility:hidden}#call button{width:70px;height:70px;margin:0 5px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:13px}
 </style>
 </head>
 <body>
@@ -254,7 +258,7 @@ form .main.fly{animation:fly .4s}@keyframes fly{40%{translate:0 -14px;scale:1.2}
 <div id="menu" class="sheet glass" hidden></div>
 <form id="ask" class="sheet glass" hidden></form>
 <button id="down" hidden aria-label="Newest messages">↓</button>
-<div id="call" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div><div id="who"></div><div id="state"></div></div><div><button id="mute">Mute</button><button id="no">End</button><button id="yes">Accept</button></div></div>
+<div id="call" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div><div id="who"></div><div id="state"></div></div><div id="orb"></div><div><button id="mute">Mute</button><button id="filt">Filter</button><button id="vox">Voice</button><button id="no">End</button><button id="yes">Accept</button></div></div>
 <p id="note"></p>
 <script>
 if(location.protocol!=='https:')document.getElementById('note').textContent='Open your github.io link, not the file or a preview.';
@@ -813,11 +817,12 @@ const heard=new Set();
 const say=t=>$('state').textContent=t;
 const signalSend=(c,x)=>send({call:c.id,ttl:6e4,...x},c.ref).then(d=>c.docs.push(d));
 function show(c,incoming){
-  $('who').textContent=c.name;$('call').hidden=false;$('yes').hidden=!incoming;$('mute').hidden=incoming;
+  $('who').textContent=c.name;$('orb').textContent=c.name[0];$('call').classList.remove('video');
+  $('filt').hidden=incoming||!c.video;$('vox').hidden=incoming;$('filt').textContent='Filter';$('vox').textContent='Voice';$('rv').style.filter=$('lv').style.filter='';$('call').hidden=false;$('yes').hidden=!incoming;$('mute').hidden=incoming;
   $('mute').classList.remove('off');say(incoming?(c.video?'Incoming video call':'Incoming call'):'Calling…');
 }
 function hang(tell=true){
-  const c=call;if(!c)return;call=null;clearTimeout(c.timer);
+  const c=call;if(!c)return;call=null;clearTimeout(c.timer);clearInterval(c.tick);c.undo?.();
   c.stream?.getTracks().forEach(t=>t.stop());c.pc?.close();$('rv').srcObject=$('lv').srcObject=null;$('call').hidden=true;
   if(tell)signalSend(c,{type:'end'}).catch(()=>{});
   setTimeout(()=>c.docs.forEach(d=>deleteDoc(d).catch(()=>{})),5000);
@@ -828,8 +833,10 @@ async function connect(c,offer){
   $('lv').srcObject=c.stream;$('lv').hidden=!c.video;
   const pc=c.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
   c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));
+  c.chan=pc.createDataChannel('fx',{negotiated:true,id:0});c.chan.onmessage=e=>{$('rv').style.filter=looks[e.data]?.[1]||''};
   pc.ontrack=e=>$('rv').srcObject=e.streams[0];
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){clearTimeout(c.timer);say('Connected')}if(pc.connectionState==='failed'){note('Call couldn’t connect on this network.');hang()}};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){clearTimeout(c.timer);$('call').classList.toggle('video',c.video);
+    if(!c.tick){const t0=Date.now();say('0:00');c.tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);say(Math.floor(n/60)+':'+String(n%60).padStart(2,'0'))},1000)}}if(pc.connectionState==='failed'){note('Call couldn’t connect on this network.');hang()}};
   if(offer)await pc.setRemoteDescription({type:'offer',sdp:offer});
   await pc.setLocalDescription(offer?await pc.createAnswer():await pc.createOffer());
   await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,3000)});
@@ -856,6 +863,38 @@ $('voicec').onclick=()=>start(false);$('videoc').onclick=()=>start(true);
 $('yes').onclick=()=>{const c=call;$('yes').hidden=true;$('mute').hidden=false;clearTimeout(c.timer);c.timer=setTimeout(fail,30000);say('Connecting…');connect(c,c.sdp).catch(fail)};
 $('no').onclick=()=>hang();
 $('mute').onclick=()=>{const t=call?.stream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('mute').classList.toggle('off',!t.enabled)}};
+const looks=[['None',''],['Noir','grayscale(1) contrast(1.3)'],['Warm','sepia(.5) saturate(1.6)'],['Cool','hue-rotate(20deg) saturate(1.3) brightness(1.05)'],['Vivid','saturate(2.2) contrast(1.15)'],['Alien','hue-rotate(90deg) saturate(2)'],['Negative','invert(1)'],['Blur','blur(12px)']];
+$('filt').onclick=()=>{
+  const c=call;if(c?.chan?.readyState!=='open')return note('Wait until you’re connected.');
+  c.look=((c.look||0)+1)%looks.length;const [name,css]=looks[c.look];
+  $('lv').style.filter=css;$('filt').textContent=name;c.chan.send(c.look);
+};
+const voices=['Normal','Deep','Squeaky','Robot','Echo','Radio'];
+function effect(name,track){
+  const src=ac.createMediaStreamSource(new MediaStream([track])),out=ac.createMediaStreamDestination(),nodes=[src];
+  let osc;
+  if(name==='Robot'){const g=ac.createGain();g.gain.value=0;osc=ac.createOscillator();osc.frequency.value=55;osc.connect(g.gain);osc.start();src.connect(g).connect(out);nodes.push(g)}
+  else if(name==='Echo'){const d=ac.createDelay(),f=ac.createGain();d.delayTime.value=.22;f.gain.value=.45;src.connect(out);src.connect(d);d.connect(f).connect(d);d.connect(out);nodes.push(d,f)}
+  else if(name==='Radio'){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1600;f.Q.value=2.5;src.connect(f).connect(out);nodes.push(f)}
+  else{
+    const p=ac.createScriptProcessor(1024,1,1),N=2048,buf=new Float32Array(N),ratio=name==='Deep'?.7:1.5;let w=0,d=0;
+    const read=o=>buf[(w-Math.floor(o)+N)%N];
+    p.onaudioprocess=e=>{const a=e.inputBuffer.getChannelData(0),b=e.outputBuffer.getChannelData(0);
+      for(let i=0;i<a.length;i++){buf[w]=a[i];d=(d+1-ratio+N)%N;const g=Math.sin(Math.PI*d/N)**2;b[i]=read(d)*g+read((d+N/2)%N)*(1-g);w=(w+1)%N}};
+    src.connect(p).connect(out);nodes.push(p);
+  }
+  return {track:out.stream.getAudioTracks()[0],undo:()=>{osc?.stop();nodes.forEach(n=>n.disconnect())}};
+}
+$('vox').onclick=async()=>{
+  const c=call,sender=c?.pc?.getSenders().find(x=>x.track?.kind==='audio');if(!sender)return;
+  ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  c.voice=((c.voice||0)+1)%voices.length;const name=voices[c.voice],mic=c.stream.getAudioTracks()[0];
+  c.undo?.();c.undo=null;
+  try{
+    const fx=c.voice?effect(name,mic):null;c.undo=fx?.undo;
+    await sender.replaceTrack(fx?fx.track:mic);$('vox').textContent=name;
+  }catch{note('Voice effects don’t work on this device.');await sender.replaceTrack(mic)}
+};
 $('form').onsubmit=async e=>{
   e.preventDefault();
   const text=$('text').value.trim(),re=reply;
