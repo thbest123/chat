@@ -155,11 +155,29 @@ header button{font-size:13px;opacity:.6}
 .card .head .av{border-radius:12px}
 .card .act button{font-size:14px;font-weight:800;background:var(--panel);border-radius:99px;padding:7px 16px;margin-right:4px}
 .row .av{border-radius:20px}
+#cm{flex-direction:column;flex-wrap:nowrap;height:70%;background:var(--bg)}
+#cm>b{text-align:center}
+#cmx{position:absolute;right:10px;top:10px;background:none;font-size:13px}
+#cml{flex:1;overflow-y:auto}
+#cml>div{display:flex;gap:10px;padding:8px 0}
+#cml .av{width:34px;height:34px}
+#cmf{padding:0}
+#cmf input{flex:1}
+#ed{position:fixed;inset:0;z-index:6;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:env(safe-area-inset-top) 8px calc(8px + env(safe-area-inset-bottom))}
+#ed canvas{flex:1;min-height:0;max-width:100%;object-fit:contain;touch-action:none}
+#ed div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#ed button,#ed input{background:#222;color:#fff;padding:9px 13px}
+#ed .main,#ed button.on{background:var(--acc)}
+#ed input[type=color]{width:42px;padding:4px}
+#edt{width:90%}
+.card .act button{background:none;padding:2px 10px 2px 0}
+.act svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.act .liked svg{fill:#ff2d55;stroke:#ff2d55;animation:pop .35s}
 </style>
 </head>
 <body>
 <div id="splash"><svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><h1>Interext</h1><p>Tap to open</p></div>
-<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><span id="title">Interext</span></span><span><button id="snd"></button><button id="out" hidden>Sign out</button></span></header>
+<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><span id="title">Interext</span></span><span><button id="mode"></button><button id="snd"></button><button id="out" hidden>Sign out</button></span></header>
 <div id="gate">
   <button id="in" class="main" disabled>Loading…</button>
   <input id="pass" type="password" placeholder="Group password" hidden>
@@ -194,6 +212,8 @@ header button{font-size:13px;opacity:.6}
 <label>Profile picture<input id="pfp" type="file" accept="image/*"></label>
 <button id="reset">Reset look</button></section>
 </div>
+<div id="cm" class="sheet glass" hidden><b>Comments</b><button id="cmx">Close</button><div id="cml"></div><form id="cmf"><input id="cmi" placeholder="Add a comment" autocomplete="off" maxlength="300"><button class="main">Post</button></form></div>
+<div id="ed" hidden><canvas width="720" height="1280"></canvas><input id="edt" placeholder="Type your text" maxlength="60" hidden><div><button id="edx">Cancel</button><button id="edw">Text</button><button id="edd">Draw</button><input id="edc" type="color" value="#ffffff"><button id="edf">Filter</button><button id="edu">Undo</button><button id="eds" class="main">Share</button></div></div>
 <div id="menu" class="sheet glass" hidden></div>
 <p id="note"></p>
 <script>
@@ -217,11 +237,15 @@ let pfp=load('pfp')||'',wall=load('wall')||'';
 const cache=new Map(),seen=new Set();
 let receipts=load('rr')!=='off',profile={},users=[],chat,last,others=[],times={},readSubs=[],previews=[];
 
+const dark=()=>theme.mode?theme.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const palette=()=>dark()?{bg:'#000000',panel:'#1b1b1d',fg:'#ffffff',acc:'#d71921',mine:'#ffffff'}:{bg:'#f2f2ef',panel:'#ffffff',fg:'#111111',acc:'#111111',mine:'#ffffff'};
 function paint(){
+  $('mode').textContent=dark()?'Light':'Dark';
+  document.documentElement.style.colorScheme=dark()?'dark':'light';
   const css=document.documentElement.style;
   document.querySelectorAll('[data-v]').forEach(i=>{
     const n='--'+i.dataset.v;
-    theme[i.dataset.v]?css.setProperty(n,theme[i.dataset.v]):css.removeProperty(n);
+    css.setProperty(n,theme[i.dataset.v]||palette()[i.dataset.v]);
     i.value=getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   });
   css.setProperty('--r',(theme.r||22)+'px');
@@ -256,6 +280,8 @@ $('style').onclick=()=>{
 };
 $('done').onclick=()=>$('look').hidden=true;
 paint();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+$('mode').onclick=()=>{theme.mode=dark()?'light':'dark';['bg','panel','fg','acc','mine'].forEach(k=>delete theme[k]);save('theme',JSON.stringify(theme));paint()};
 
 async function shrink(file,size){
   const url=URL.createObjectURL(file),img=new Image();
@@ -288,6 +314,7 @@ if(Date.now()-(load('last')||0)<18e5)$('splash').hidden=true;
 $('splash').onclick=()=>{tone(110,1.1,.5,40);$('splash').classList.add('go');touch()};
 addEventListener('pagehide',touch);document.addEventListener('visibilitychange',()=>document.hidden&&touch());
 pick('photo',async f=>{
+  if(storyNext){storyNext=false;return editStory(await shrink(f,1280))}
   note('Sending photo…');
   const img=await shrink(f,900);
   if(img.length>500000)return note('That photo is too big.');
@@ -566,7 +593,56 @@ function addRow(box,name,img,ref,id){
     last.textContent=m.r?'Reacted':m.img?'Photo':String(m.text||'').slice(0,34);
   }));
 }
-function addStory(){storyNext=true;blurNext=false;$('photo').click()}
+function addStory(){sheet([['Photo story',()=>{storyNext=true;blurNext=false;$('photo').click()}],['Text story',()=>editStory()]])}
+let ed;
+async function editStory(src){
+  const img=src?new Image():null;
+  if(img){img.src=src;await img.decode()}
+  ed={img,filter:0,items:[],mode:'',text:null};
+  $('ed').hidden=false;$('edt').hidden=true;draw();if(!img)$('edw').click();
+}
+function draw(){
+  const c=$('ed').querySelector('canvas'),g=c.getContext('2d'),{img,filter,items}=ed;
+  const bg=g.createLinearGradient(0,0,720,1280);bg.addColorStop(0,img?'#000':'#d71921');bg.addColorStop(1,img?'#000':'#3a1c71');
+  g.globalCompositeOperation='source-over';g.fillStyle=bg;g.fillRect(0,0,720,1280);
+  if(img){const k=Math.min(720/img.width,1280/img.height),w=img.width*k,h=img.height*k;g.drawImage(img,(720-w)/2,(1280-h)/2,w,h)}
+  if(filter){g.globalCompositeOperation=filter===1?'saturation':'source-over';g.fillStyle=['','#888','#ff8a0040','#0060ff40'][filter];g.fillRect(0,0,720,1280);g.globalCompositeOperation='source-over'}
+  g.lineWidth=10;g.lineCap=g.lineJoin='round';g.textAlign='center';g.font='800 52px Manrope,sans-serif';
+  items.forEach(i=>{
+    g.strokeStyle=g.fillStyle=i.c;
+    if(i.pts){g.beginPath();i.pts.forEach((p,n)=>n?g.lineTo(...p):g.moveTo(...p));g.stroke()}
+    else{g.shadowColor='#000a';g.shadowBlur=8;g.fillText(i.t,i.x,i.y,690);g.shadowBlur=0}
+  });
+}
+const point=e=>{
+  const c=e.target,r=c.getBoundingClientRect(),k=Math.min(r.width/720,r.height/1280);
+  return [(e.clientX-r.left-(r.width-720*k)/2)/k,(e.clientY-r.top-(r.height-1280*k)/2)/k];
+};
+const canvas=$('ed').querySelector('canvas');
+let line;
+const move=e=>{
+  const [x,y]=point(e);
+  if(ed.mode==='draw'&&line)line.pts.push([x,y]);
+  else if(ed.mode==='text'&&ed.text&&e.buttons)Object.assign(ed.text,{x,y});
+  draw();
+};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);if(ed.mode==='draw'){line={c:$('edc').value,pts:[point(e)]};ed.items.push(line)}move(e)};
+canvas.onpointermove=e=>e.buttons&&move(e);
+canvas.onpointerup=()=>line=null;
+function tool(mode){ed.mode=mode;$('edt').hidden=mode!=='text';$('edd').classList.toggle('on',mode==='draw');$('edw').classList.toggle('on',mode==='text')}
+$('edw').onclick=()=>{tool('text');ed.text=null;$('edt').value='';$('edt').focus()};
+$('edd').onclick=()=>tool(ed.mode==='draw'?'':'draw');
+$('edt').oninput=()=>{if(!ed.text){ed.text={t:'',x:360,y:640,c:$('edc').value};ed.items.push(ed.text)}ed.text.t=$('edt').value;draw()};
+$('edc').oninput=()=>{if(ed.mode==='text'&&ed.text){ed.text.c=$('edc').value;draw()}};
+$('edf').onclick=()=>{ed.filter=(ed.filter+1)%4;draw()};
+$('edu').onclick=()=>{ed.items.pop();ed.text=null;$('edt').value='';draw()};
+$('edx').onclick=()=>{$('ed').hidden=true;tool('')};
+$('eds').onclick=()=>{
+  let img=canvas.toDataURL('image/jpeg',.7);if(img.length>500000)img=canvas.toDataURL('image/jpeg',.4);
+  $('ed').hidden=true;tool('');post({img,story:true,ttl:864e5});
+};
+$('cmx').onclick=()=>$('cm').hidden=true;
+$('cmf').onsubmit=e=>{e.preventDefault();const text=$('cmi').value.trim();if(text){$('cmi').value='';post({cm:cmId,text})}};
 const face=(m,cls)=>safe(m.pfp)?pic(m.pfp,cls):el('span',cls,m.name[0]);
 function storyBar(shown){
   const bar=el('div','stories');
@@ -575,24 +651,35 @@ function storyBar(shown){
   shown.filter(m=>m.story&&safe(m.img)).reverse().forEach(m=>circle(face(m,''),m.name,()=>{const v=el('div');v.id='story';v.append(pic(m.img,''));v.onclick=()=>v.remove();document.body.append(v)}));
   return bar;
 }
+let cmId,lastShown=[];
+function paintComments(){
+  const list=lastShown.filter(c=>c.cm===cmId);
+  $('cml').replaceChildren(...list.map(c=>{const row=el('div'),t=el('span');t.append(el('b','',c.name+' '),c.text);row.append(face(c,'av'),t);return row}));
+  if(!list.length)$('cml').replaceChildren(el('div','dim','No comments yet.'));
+}
 function cards(shown,reacts){
+  lastShown=shown;if(!$('cm').hidden)paintComments();
   const posts=shown.filter(m=>!m.story&&!m.cm).reverse();
   if(!posts.length)return [el('div','empty','No posts yet. Tap ＋ to share the first one.')];
   return posts.map(m=>{
     const card=el('div','card'),head=el('div','head'),act=el('div','act');
     const mine=reacts.get(m.id)?.get(auth.currentUser.uid),likes=[...(reacts.get(m.id)?.values()||[])].filter(v=>v==='❤️').length;
-    const like=()=>post({r:m.id,e:mine?'':'❤️'});
-    const comment=()=>{const t=prompt('Add a comment')?.trim();if(t)post({cm:m.id,text:t})};
+    const liked=mine==='❤️',like=()=>post({r:m.id,e:liked?'':'❤️'});
+    const comment=()=>{cmId=m.id;$('cm').hidden=false;paintComments()};
     const btn=(box,label,fn)=>{const b=el('button','',label);b.onclick=fn;box.append(b)};
     head.append(face(m,'av'),m.name);
     if(m.uid===auth.currentUser.uid)btn(head,'•••',()=>sheet([['Delete post',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]]));
     card.append(head);
-    if(safe(m.img)){const i=pic(m.img,m.blur?'blur':'');i.ondblclick=()=>{if(!mine)like()};if(m.blur)i.onclick=()=>i.classList.toggle('show');card.append(i)}
+    if(safe(m.img)){const i=pic(m.img,m.blur?'blur':'');i.ondblclick=()=>{if(!liked)like()};if(m.blur)i.onclick=()=>i.classList.toggle('show');card.append(i)}
     else card.append(el('div','big',m.text||''));
-    btn(act,mine?'Liked':'Like',like);btn(act,'Comment',comment);
+    const icon=(d,cls,label,fn)=>{const b=el('button',cls);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';b.ariaLabel=label;b.onclick=fn;act.append(b)};
+    icon('M12 21C5 15.500 2.500 12.500 2.500 8.500a5 5 0 0 1 9.500-2.300 5 5 0 0 1 9.500 2.300c0 4-2.500 7-9.500 12.500z',liked?'liked':'','Like',like);
+    icon('M21 11.500a9 8.500 0 0 1-13 7.600L3 21l1.700-4.600A8.500 8.500 0 1 1 21 11.500z','','Comment',comment);
     card.append(act,el('div','',likes+(likes===1?' like':' likes')));
     if(safe(m.img)&&m.text){const c=el('div');c.append(el('b','',m.name+' '),m.text);card.append(c)}
-    shown.filter(c=>c.cm===m.id).forEach(c=>{const d=el('div');d.append(el('b','',c.name+' '),c.text);card.append(d)});
+    const talk=shown.filter(c=>c.cm===m.id);
+    if(talk.length>2)btn(card,'View all '+talk.length+' comments',comment);
+    talk.slice(-2).forEach(c=>{const d=el('div');d.append(el('b','',c.name+' '),c.text);card.append(d)});
     card.append(el('div','dim',m.at.toLocaleDateString([], {day:'numeric',month:'long'})));
     return card;
   });
