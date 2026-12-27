@@ -83,6 +83,22 @@ form.glass{margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:8px;bor
 #tabs button{background:none;padding:10px 24px;white-space:nowrap}
 #tabs button:first-child{background:#ffffff2b}
 #home[hidden]~#tabs{display:none}
+#look{position:fixed;inset:0;z-index:3;overflow-y:auto;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px 40px;animation:slide .35s}
+#look h2{display:flex;justify-content:space-between;font-size:32px;margin:0}
+#look p{margin:18px 14px 6px;font-size:13px;opacity:.6;text-transform:uppercase}
+#look section{background:var(--panel);border-radius:24px;overflow:hidden}
+#look section>*{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-bottom:1px solid #ffffff14;background:none;border-radius:0;text-align:left}
+#look section div{flex-wrap:wrap}
+#look i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;flex:none}
+#look label input,#look select{margin-left:auto;max-width:50%}
+#tabs button{padding:10px 16px}
+.stories{display:flex;gap:10px;overflow-x:auto;flex:none}
+.stories button{flex:none;border:3px solid var(--acc)}
+#story{position:fixed;inset:0;z-index:7;background:#000e;display:grid;place-items:center}
+#story img{max-width:100%;max-height:100%}
+.m audio{display:block;max-width:220px}
+.shake{animation:shake .5s 2}
+@keyframes shake{25%{translate:-12px 0}75%{translate:12px 0}}
 </style>
 </head>
 <body>
@@ -99,23 +115,27 @@ form.glass{margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:8px;bor
   <div id="replying" class="glass" hidden><span></span> <button id="cancel" type="button">✕</button></div>
   <form id="form" class="glass"><button type="button" class="round" id="plus">＋</button><input id="photo" type="file" accept="image/*" hidden><input id="text" maxlength="1000" placeholder="Message" autocomplete="off"><button class="main">↑</button></form>
 </div>
-<nav id="tabs"><button id="chats">💬 Chats</button><button id="style">⚙️ Settings</button></nav>
-<div id="look" class="sheet glass" hidden>
-  <label>Background <input type="color" data-v="bg"></label>
-  <label>Panels <input type="color" data-v="panel"></label>
-  <label>Text <input type="color" data-v="fg"></label>
-  <label>Accent <input type="color" data-v="acc"></label>
-  <label>My text <input type="color" data-v="mine"></label>
-  <label>Bubble shape <input id="round" type="range" min="4" max="26"></label>
-  <select id="font"><option value="-apple-system,system-ui,sans-serif">Clean font</option><option value="ui-rounded,'Comic Sans MS',sans-serif">Rounded font</option><option value="Georgia,serif">Classic font</option><option value="ui-monospace,monospace">Code font</option></select>
-  <label class="round">Wallpaper<input id="wall" type="file" accept="image/*" hidden></label>
-  <label class="round">Profile picture<input id="pfp" type="file" accept="image/*" hidden></label>
-  <button data-p="#000000,#1b1b1d,#ffffff,#d71921,#ffffff">Nothing</button><button data-p="#0b1020,#1c2540,#eef2ff,#3b82f6,#ffffff">Midnight</button><button data-p="#f2f2ef,#ffffff,#111111,#111111,#ffffff">Paper</button><button data-p="#07140f,#12281f,#eafff5,#2ee6a6,#04110b">Mint</button>
-  <label>Liquid glass <input id="glass" type="range" min="0" max="100"></label>
-  <label>Text size <input id="size" type="range" min="13" max="21"></label>
-  <button id="dotsb">Dot background</button><button id="rr">Read receipts</button>
-  <button id="keep"></button><button id="face"></button><button id="seenb"></button>
-  <button id="share">Share theme here</button><button id="reset">Reset</button><button id="done" class="main">Done</button>
+<nav id="tabs"><button id="feedb">📰 Feed</button><button id="chats">💬 Chats</button><button id="style">⚙️ Settings</button></nav>
+<div id="look" hidden>
+<h2>Settings <button id="done" class="main">Done</button></h2>
+<p>Appearance</p><section>
+<div><button data-p="#000000,#1b1b1d,#ffffff,#d71921,#ffffff">Nothing</button><button data-p="#0b1020,#1c2540,#eef2ff,#3b82f6,#ffffff">Midnight</button><button data-p="#f2f2ef,#ffffff,#111111,#111111,#ffffff">Paper</button><button data-p="#07140f,#12281f,#eafff5,#2ee6a6,#04110b">Mint</button></div>
+<label><i style="background:#5856d6">🎨</i>Background<input type="color" data-v="bg"></label>
+<label><i style="background:#5856d6">🎨</i>Glass tint<input type="color" data-v="panel"></label>
+<label><i style="background:#5856d6">🎨</i>Text<input type="color" data-v="fg"></label>
+<label><i style="background:#5856d6">🎨</i>Accent<input type="color" data-v="acc"></label>
+<label><i style="background:#5856d6">🎨</i>My text<input type="color" data-v="mine"></label>
+<label><i style="background:#0a84ff">💧</i>Liquid glass<input id="glass" type="range" min="0" max="100"></label>
+<label><i style="background:#30b0c7">🖼️</i>Wallpaper<input id="wall" type="file" accept="image/*"></label>
+</section><p>Chats</p><section>
+<label><i style="background:#34c759">💬</i>Bubble shape<input id="round" type="range" min="4" max="26"></label>
+<label><i style="background:#8e8e93">🔤</i>Text size<input id="size" type="range" min="13" max="21"></label>
+<label><i style="background:#ff9500">✒️</i>Font<select id="font"><option value="-apple-system,system-ui,sans-serif">Clean</option><option value="ui-rounded,'Comic Sans MS',sans-serif">Rounded</option><option value="Georgia,serif">Classic</option><option value="ui-monospace,monospace">Code</option></select></label>
+<button id="dotsb">Dot background</button><button id="share">Share theme here</button></section>
+<p>Privacy</p><section><button id="keep"></button><button id="face"></button><button id="seenb"></button><button id="rr">Read receipts</button></section>
+<p>Profile</p><section>
+<label><i style="background:#ff2d55">🙂</i>Profile picture<input id="pfp" type="file" accept="image/*"></label>
+<button id="reset">Reset look</button></section>
 </div>
 <div id="menu" class="sheet glass" hidden></div>
 <p id="note"></p>
@@ -206,7 +226,7 @@ pick('photo',async f=>{
   note('Sending photo…');
   const img=await shrink(f,900);
   if(img.length>500000)return note('That photo is too big.');
-  await send({img,re:reply,blur:blurNext});clearReply();note('');
+  await send({img,re:reply,blur:blurNext,...(storyNext?{story:true,ttl:864e5}:{})});storyNext=false;clearReply();note('');
 });
 
 async function makeKey(password){
@@ -217,7 +237,8 @@ const toText=b=>{const a=new Uint8Array(b);let t='';for(let i=0;i<a.length;i+=81
 const toBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function send(extra){
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const body=JSON.stringify({name:profile.name,pfp,...extra});
+  const keepIt=extra.r||extra.ed;
+  const body=JSON.stringify({name:profile.name,pfp,...(feed?{post:true}:{}),...(vanish&&!keepIt?{ttl:864e5}:{}),...extra});
   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(body));
   await addDoc(col,{uid:auth.currentUser.uid,iv:toText(iv),data:toText(data),at:serverTimestamp()});
 }
@@ -246,7 +267,30 @@ function sheet(items){
   menu.hidden=false;
 }
 const post=x=>send(x).then(()=>tone(520,.12,.1,880)).catch(()=>note('Not sent.'));
-$('plus').onclick=()=>sheet([
+let feed=false,vanish=false,storyNext=false,rec;
+const expired=m=>m.ttl&&Date.now()-m.at>m.ttl;
+async function voice(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+    rec=new MediaRecorder(stream,{audioBitsPerSecond:32000,...(MediaRecorder.isTypeSupported('audio/mp4')?{mimeType:'audio/mp4'}:{})});
+    rec.ondataavailable=e=>parts.push(e.data);
+    rec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const f=new FileReader();
+      f.onload=()=>f.result.length>600000?note('Too long.'):post({audio:f.result});
+      f.readAsDataURL(new Blob(parts,{type:rec.mimeType}));rec=null;note('');
+    };
+    const r=rec;r.start();setTimeout(()=>r.state==='recording'&&r.stop(),60000);
+    note('Recording. Tap ＋ to send.');
+  }catch{note('Microphone not allowed.')}
+}
+$('plus').onclick=()=>rec?rec.stop():sheet([
+  ['🎙️ Voice note',voice],
+  ['⭕ Story photo',()=>{if(!feed)return note('Add stories from the Feed.');storyNext=true;blurNext=false;$('photo').click()}],
+  ['👋 Nudge',()=>post({nudge:true,text:'👋 Nudge!'})],
+  ['⏳ Countdown',()=>{const t=prompt('Counting down to what?'),d=Date.parse(prompt('Date (YYYY-MM-DD)')||'');if(t&&d)post({text:t,until:d})}],
+  ['🔒 Time capsule',()=>{const t=prompt('Secret message'),d=+prompt('Open in how many days?');if(t&&d>0)post({text:t,show:Date.now()+d*864e5})}],
+  ['💨 Disappearing: '+(vanish?'on':'off'),()=>{vanish=!vanish;note(vanish?'New messages vanish after 24 hours.':'Disappearing off.')}],
   ['📷 Photo',()=>{blurNext=false;$('photo').click()}],
   ['🫣 Hidden photo',()=>{blurNext=true;$('photo').click()}],
   ['📊 Poll',()=>{const p=(prompt('Question, then options, split by commas')||'').split(',').map(x=>x.trim()).filter(Boolean);if(p.length>2)post({text:'📊 '+p[0],opts:p.slice(1,6)});else note('Need a question and 2 options.')}]
@@ -269,6 +313,11 @@ function bubble(m,reacts){
   const h=el('small','',m.name+' · '+m.at.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+(m.edited?' · edited':''));
   if(safe(m.pfp))h.prepend(pic(m.pfp,'pfp'));
   b.append(h);
+  if(m.nudge&&b.classList.contains('new')&&m.uid!==auth.currentUser.uid){$('chat').classList.add('shake');navigator.vibrate?.(200);setTimeout(()=>$('chat').classList.remove('shake'),1100)}
+  if(m.show>Date.now())m={...m,text:'🔒 Opens '+new Date(m.show).toLocaleDateString()};
+  if(m.until)m={...m,text:'⏳ '+m.text+': '+Math.max(0,Math.ceil((m.until-Date.now())/864e5))+' days to go'};
+  if(typeof m.audio==='string'&&m.audio.startsWith('data:audio/')){const a=el('audio');a.controls=true;a.src=m.audio;a.onpointerdown=e=>e.stopPropagation();b.append(a)}
+  b.ondblclick=()=>post({r:m.id,e:'❤️'});
   if(m.re)b.append(el('div','quote',m.re.name+': '+m.re.text));
   String(m.text||'').split(/(https:\/\/\S+)/).forEach((part,n)=>{
     if(n%2){const a=el('a','',part);a.href=part;a.target='_blank';a.rel='noopener noreferrer';b.append(a)}
@@ -404,12 +453,6 @@ async function setUsername(){
     await saveMe({username:n});renderHome();note('You’re @'+n);
   }catch{note('That username is taken.')}
 }
-function tick(){
-  const w=document.querySelector('.widget'),d=new Date();if(!w)return;
-  w.firstChild.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  w.lastChild.textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
-}
-setInterval(tick,10000);
 function renderHome(){
   previews.forEach(f=>f());previews=[];
   const bar=el('div','bar'),find=el('input'),list=el('div');
@@ -418,8 +461,7 @@ function renderHome(){
   me.onclick=setUsername;
   nm.onclick=async()=>{const n=prompt('Display name',profile.name)?.trim().slice(0,24);if(n){await saveMe({name:n});renderHome()}};
   bar.append(me,nm);find.id='find';find.placeholder='Search friends or add by username';
-  const widget=el('div','widget');widget.append(el('b'),el('span'));
-  $('home').replaceChildren(widget,bar,find,list);tick();
+  $('home').replaceChildren(bar,find,list);
   const draw=()=>{
     previews.forEach(f=>f());previews=[];list.replaceChildren();
     const q=find.value.trim().toLowerCase().replace('@','');
@@ -458,11 +500,13 @@ function addRow(box,name,img,ref,id){
     last.textContent=m.r?'Reacted':m.img?'📷 Photo':String(m.text||'').slice(0,34);
   }));
 }
-function openChat(name,ref){
+function openChat(name,ref,isFeed){
+  feed=!!isFeed;stop?.();readSubs.forEach(f=>f());
   tone(600);col=ref;first=true;clearReply();
   $('title').textContent=name;$('home').hidden=true;$('chat').hidden=false;$('back').hidden=false;$('list').replaceChildren();
   chat=ref.path.split('/').length>1?ref.path.split('/')[1]:'group';last=null;times={};
-  others=users.filter(u=>chat==='group'||chat.split('_').includes(u.id));paintOnline();
+  if(feed)chat=null;
+  others=users.filter(u=>chat&&(chat==='group'||chat.split('_').includes(u.id)));paintOnline();
   readSubs=others.map(u=>onSnapshot(doc(db,'reads',chat+'-'+u.id),d=>{times[u.id]=d.data()?.at?.toDate();status()}));
   stop=onSnapshot(query(ref,orderBy('at','desc'),limit(150)),async snap=>{
     const mine=++run;
@@ -474,15 +518,22 @@ function openChat(name,ref){
       if(m.ed)edits.set(m.uid+m.ed,m.text);
     });
     const list=$('list'),atEnd=first||list.scrollHeight-list.scrollTop-list.clientHeight<120,top=list.scrollTop;
-    list.replaceChildren(...items.filter(m=>!m.r&&!m.ed).map(m=>{
-      const t=edits.get(m.uid+m.id);
-      return bubble(t?{...m,text:t,edited:true}:m,reacts.get(m.id));
-    }));
-    last=items.filter(m=>!m.r&&!m.ed).pop();status();markRead();
-    list.scrollTop=atEnd?list.scrollHeight:top;
+    const all=items.filter(m=>!m.r&&!m.ed);
+    all.filter(m=>expired(m)&&m.uid===auth.currentUser.uid).forEach(m=>deleteDoc(doc(ref,m.id)).catch(()=>{}));
+    const shown=all.filter(m=>!!m.post===feed&&!expired(m)).map(m=>{const t=edits.get(m.uid+m.id);return t?{...m,text:t,edited:true}:m});
+    const nodes=(feed?shown.filter(m=>!m.story).reverse():shown).map(m=>bubble(m,reacts.get(m.id)));
+    if(feed){
+      const bar=el('div','stories');
+      shown.filter(m=>m.story&&safe(m.img)).forEach(m=>{const c=el('button','',m.name);c.onclick=()=>{const v=el('div');v.id='story';v.append(pic(m.img,''));v.onclick=()=>v.remove();document.body.append(v)};bar.append(c)});
+      nodes.unshift(bar);
+    }
+    list.replaceChildren(...nodes);
+    last=feed?null:shown.at(-1);status();markRead();
+    list.scrollTop=feed?top:atEnd?list.scrollHeight:top;
     first=false;
   },()=>note('No access. Check the rules.'));
 }
+$('feedb').onclick=()=>openChat('FEED',collection(db,'messages'),true);
 $('back').onclick=()=>{tone(300);stop?.();readSubs.forEach(f=>f());chat=null;$('title').classList.remove('on');run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='INTEREXT'};
 
 $('form').onsubmit=async e=>{
