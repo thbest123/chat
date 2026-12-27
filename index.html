@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Interext</title>
 <meta name="apple-mobile-web-app-title" content="Interext">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap">
 <style>
 :root{--bg:#ffffff;--panel:#eef0f4;--fg:#111111;--acc:#5b4df0;--mine:#ffffff;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -144,11 +144,22 @@ input[type=color]::-webkit-color-swatch{border-radius:50%;border:2px solid #8886
 input[type=range]{accent-color:var(--acc)}
 header.glass{max-width:none;padding-inline:max(14px,calc(50% - 300px))}
 .stories button{border-radius:0;box-shadow:none}
+body{font-family:Manrope,system-ui,sans-serif}
+#title,#splash h1{font:800 24px Manrope,sans-serif;letter-spacing:-1px;text-transform:lowercase}
+header.glass{border-bottom:0}
+header button{font-size:13px;opacity:.6}
+.stories{border:0}
+.ring{border-radius:24px;background:var(--acc);padding:2px}
+.ring>*{border-radius:22px}
+.card{margin:0 12px 14px;border:1px solid #8882;border-radius:26px;overflow:hidden;box-shadow:0 6px 22px #0000000d}
+.card .head .av{border-radius:12px}
+.card .act button{font-size:14px;font-weight:800;background:var(--panel);border-radius:99px;padding:7px 16px;margin-right:4px}
+.row .av{border-radius:20px}
 </style>
 </head>
 <body>
 <div id="splash"><svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><h1>Interext</h1><p>Tap to open</p></div>
-<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><span id="title">Interext</span></span><span><button id="snd"></button><button id="out" hidden>⎋</button></span></header>
+<header class="glass"><span><button id="back" hidden>‹</button> <svg viewBox="0 0 100 100" class="logo"><rect width="100" height="100" rx="28" fill="#6a4cf5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 20c-18 0-32 12-32 28 0 8 3 14 9 19l-3 13 15-7q5 2 11 2c18 0 32-12 32-27S68 20 50 20zM39 60l22-24M39 38h1M61 58h1"/></svg><span id="title">Interext</span></span><span><button id="snd"></button><button id="out" hidden>Sign out</button></span></header>
 <div id="gate">
   <button id="in" class="main" disabled>Loading…</button>
   <input id="pass" type="password" placeholder="Group password" hidden>
@@ -166,21 +177,21 @@ header.glass{max-width:none;padding-inline:max(14px,calc(50% - 300px))}
 <div id="me"></div>
 <p>Appearance</p><section>
 <div><button data-p="#000000,#1b1b1d,#ffffff,#d71921,#ffffff">Nothing</button><button data-p="#0b1020,#1c2540,#eef2ff,#3b82f6,#ffffff">Midnight</button><button data-p="#f2f2ef,#ffffff,#111111,#111111,#ffffff">Paper</button><button data-p="#07140f,#12281f,#eafff5,#2ee6a6,#04110b">Mint</button></div>
-<label><i style="background:#5856d6">🎨</i>Background<input type="color" data-v="bg"></label>
-<label><i style="background:#5856d6">🎨</i>Glass tint<input type="color" data-v="panel"></label>
-<label><i style="background:#5856d6">🎨</i>Text<input type="color" data-v="fg"></label>
-<label><i style="background:#5856d6">🎨</i>Accent<input type="color" data-v="acc"></label>
-<label><i style="background:#5856d6">🎨</i>My text<input type="color" data-v="mine"></label>
-<label><i style="background:#0a84ff">💧</i>Liquid glass<input id="glass" type="range" min="0" max="100"></label>
-<label><i style="background:#30b0c7">🖼️</i>Wallpaper<input id="wall" type="file" accept="image/*"></label>
+<label>Background<input type="color" data-v="bg"></label>
+<label>Glass tint<input type="color" data-v="panel"></label>
+<label>Text<input type="color" data-v="fg"></label>
+<label>Accent<input type="color" data-v="acc"></label>
+<label>My text<input type="color" data-v="mine"></label>
+<label>Liquid glass<input id="glass" type="range" min="0" max="100"></label>
+<label>Wallpaper<input id="wall" type="file" accept="image/*"></label>
 </section><p>Chats</p><section>
-<label><i style="background:#34c759">💬</i>Bubble shape<input id="round" type="range" min="4" max="26"></label>
-<label><i style="background:#8e8e93">🔤</i>Text size<input id="size" type="range" min="13" max="21"></label>
-<label><i style="background:#ff9500">✒️</i>Font<select id="font"><option value="-apple-system,system-ui,sans-serif">Clean</option><option value="ui-rounded,'Comic Sans MS',sans-serif">Rounded</option><option value="Georgia,serif">Classic</option><option value="ui-monospace,monospace">Code</option></select></label>
+<label>Bubble shape<input id="round" type="range" min="4" max="26"></label>
+<label>Text size<input id="size" type="range" min="13" max="21"></label>
+<label>Font<select id="font"><option value="-apple-system,system-ui,sans-serif">Clean</option><option value="ui-rounded,'Comic Sans MS',sans-serif">Rounded</option><option value="Georgia,serif">Classic</option><option value="ui-monospace,monospace">Code</option></select></label>
 <button id="dotsb">Dot background</button><button id="share">Share theme here</button></section>
 <p>Privacy</p><section><button id="keep"></button><button id="face"></button><button id="seenb"></button><button id="rr">Read receipts</button></section>
 <p>Profile</p><section>
-<label><i style="background:#ff2d55">🙂</i>Profile picture<input id="pfp" type="file" accept="image/*"></label>
+<label>Profile picture<input id="pfp" type="file" accept="image/*"></label>
 <button id="reset">Reset look</button></section>
 </div>
 <div id="menu" class="sheet glass" hidden></div>
@@ -231,7 +242,7 @@ $('glass').oninput=e=>set('g',e.target.value);
 $('chats').onclick=()=>{$('look').hidden=true;if(!$('chat').hidden)$('back').click()};
 $('create').onclick=()=>{
   if(!document.body.classList.contains('home'))$('feedb').click();
-  sheet([['🖼️ Photo post',()=>{storyNext=false;blurNext=false;$('photo').click()}],['⭕ Story',addStory],['✍️ Text post',()=>{const t=prompt('What’s happening?')?.trim();if(t)post({text:t})}]]);
+  sheet([['Photo post',()=>{storyNext=false;blurNext=false;$('photo').click()}],['Story',addStory],['Text post',()=>{const t=prompt('What’s happening?')?.trim();if(t)post({text:t})}]]);
 };
 $('size').oninput=e=>set('s',e.target.value);
 $('dotsb').onclick=()=>set('dots',theme.dots!==true);
@@ -270,7 +281,7 @@ function tone(f,d=.09,v=.08,to=f){
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
 }
-const label=()=>$('snd').textContent=sound?'🔊':'🔇';label();
+const label=()=>$('snd').textContent=sound?'Sound':'Muted';label();
 $('snd').onclick=()=>{sound=!sound;save('snd',sound?'on':'off');label();tone(660)};
 const touch=()=>save('last',Date.now());
 if(Date.now()-(load('last')||0)<18e5)$('splash').hidden=true;
@@ -340,23 +351,23 @@ async function voice(){
   }catch{note('Microphone not allowed.')}
 }
 $('plus').onclick=()=>rec?rec.stop():sheet([
-  ['🎙️ Voice note',voice],
-  ['⭕ Story photo',()=>{if(!feed)return note('Add stories from the Feed.');storyNext=true;blurNext=false;$('photo').click()}],
-  ['👋 Nudge',()=>post({nudge:true,text:'👋 Nudge!'})],
-  ['⏳ Countdown',()=>{const t=prompt('Counting down to what?'),d=Date.parse(prompt('Date (YYYY-MM-DD)')||'');if(t&&d)post({text:t,until:d})}],
-  ['🔒 Time capsule',()=>{const t=prompt('Secret message'),d=+prompt('Open in how many days?');if(t&&d>0)post({text:t,show:Date.now()+d*864e5})}],
-  ['💨 Disappearing: '+(vanish?'on':'off'),()=>{vanish=!vanish;note(vanish?'New messages vanish after 24 hours.':'Disappearing off.')}],
-  ['📷 Photo',()=>{blurNext=false;$('photo').click()}],
-  ['🫣 Hidden photo',()=>{blurNext=true;$('photo').click()}],
-  ['📊 Poll',()=>{const p=(prompt('Question, then options, split by commas')||'').split(',').map(x=>x.trim()).filter(Boolean);if(p.length>2)post({text:'📊 '+p[0],opts:p.slice(1,6)});else note('Need a question and 2 options.')}]
+  ['Voice note',voice],
+  ['Story photo',()=>{if(!feed)return note('Add stories from the Feed.');storyNext=true;blurNext=false;$('photo').click()}],
+  ['Nudge',()=>post({nudge:true,text:'Nudge!'})],
+  ['Countdown',()=>{const t=prompt('Counting down to what?'),d=Date.parse(prompt('Date (YYYY-MM-DD)')||'');if(t&&d)post({text:t,until:d})}],
+  ['Time capsule',()=>{const t=prompt('Secret message'),d=+prompt('Open in how many days?');if(t&&d>0)post({text:t,show:Date.now()+d*864e5})}],
+  ['Disappearing: '+(vanish?'on':'off'),()=>{vanish=!vanish;note(vanish?'New messages vanish after 24 hours.':'Disappearing off.')}],
+  ['Photo',()=>{blurNext=false;$('photo').click()}],
+  ['Hidden photo',()=>{blurNext=true;$('photo').click()}],
+  ['Poll',()=>{const p=(prompt('Question, then options, split by commas')||'').split(',').map(x=>x.trim()).filter(Boolean);if(p.length>2)post({text:''+p[0],opts:p.slice(1,6)});else note('Need a question and 2 options.')}]
 ]);
-$('share').onclick=()=>{if(!col)return note('Open a chat first.');$('look').hidden=true;post({text:'🎨 My theme',theme})};
+$('share').onclick=()=>{if(!col)return note('Open a chat first.');$('look').hidden=true;post({text:'My theme',theme})};
 function openMenu(m,mine){
   const items=['❤️','😂','🔥','👍','😮','😢'].map(e=>[e,()=>post({r:m.id,e:mine===e?'':e})]);
-  items.push(['↩️ Reply',()=>startReply(m)]);
+  items.push(['Reply',()=>startReply(m)]);
   if(m.uid===auth.currentUser.uid){
-    if(m.text&&!m.opts&&!m.theme)items.push(['✏️ Edit',()=>{const t=prompt('Edit message',m.text);if(t?.trim())post({ed:m.id,text:t.trim()})}]);
-    items.push(['🗑️ Delete',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]);
+    if(m.text&&!m.opts&&!m.theme)items.push(['Edit',()=>{const t=prompt('Edit message',m.text);if(t?.trim())post({ed:m.id,text:t.trim()})}]);
+    items.push(['Delete',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]);
   }
   sheet(items);
 }
@@ -369,8 +380,8 @@ function bubble(m,reacts){
   if(safe(m.pfp))h.prepend(pic(m.pfp,'pfp'));
   b.append(h);
   if(m.nudge&&b.classList.contains('new')&&m.uid!==auth.currentUser.uid){$('chat').classList.add('shake');navigator.vibrate?.(200);setTimeout(()=>$('chat').classList.remove('shake'),1100)}
-  if(m.show>Date.now())m={...m,text:'🔒 Opens '+new Date(m.show).toLocaleDateString()};
-  if(m.until)m={...m,text:'⏳ '+m.text+': '+Math.max(0,Math.ceil((m.until-Date.now())/864e5))+' days to go'};
+  if(m.show>Date.now())m={...m,text:'Opens '+new Date(m.show).toLocaleDateString()};
+  if(m.until)m={...m,text:''+m.text+': '+Math.max(0,Math.ceil((m.until-Date.now())/864e5))+' days to go'};
   if(typeof m.audio==='string'&&m.audio.startsWith('data:audio/')){const a=el('audio');a.controls=true;a.src=m.audio;a.onpointerdown=e=>e.stopPropagation();b.append(a)}
   b.ondblclick=()=>post({r:m.id,e:'❤️'});
   if(m.re)b.append(el('div','quote',m.re.name+': '+m.re.text));
@@ -511,8 +522,8 @@ async function setUsername(){
 function renderHome(){
   previews.forEach(f=>f());previews=[];
   const bar=el('div','bar'),find=el('input'),list=el('div');
-  const me=el('button','','👤 '+(profile.username?'@'+profile.username:'Set username'));
-  const nm=el('button','','✏️ '+profile.name);
+  const me=el('button','',''+(profile.username?'@'+profile.username:'Set username'));
+  const nm=el('button','',''+profile.name);
   me.onclick=setUsername;
   nm.onclick=async()=>{const n=prompt('Display name',profile.name)?.trim().slice(0,24);if(n){await saveMe({name:n});renderHome()}};
   bar.append(me,nm);find.id='find';find.placeholder='Search friends or add by username';
@@ -552,7 +563,7 @@ function addRow(box,name,img,ref,id){
   previews.push(onSnapshot(query(ref,orderBy('at','desc'),limit(1)),async s=>{
     if(!s.docs[0])return;
     const m=await open(s.docs[0]);
-    last.textContent=m.r?'Reacted':m.img?'📷 Photo':String(m.text||'').slice(0,34);
+    last.textContent=m.r?'Reacted':m.img?'Photo':String(m.text||'').slice(0,34);
   }));
 }
 function addStory(){storyNext=true;blurNext=false;$('photo').click()}
@@ -574,11 +585,11 @@ function cards(shown,reacts){
     const comment=()=>{const t=prompt('Add a comment')?.trim();if(t)post({cm:m.id,text:t})};
     const btn=(box,label,fn)=>{const b=el('button','',label);b.onclick=fn;box.append(b)};
     head.append(face(m,'av'),m.name);
-    if(m.uid===auth.currentUser.uid)btn(head,'•••',()=>sheet([['🗑️ Delete post',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]]));
+    if(m.uid===auth.currentUser.uid)btn(head,'•••',()=>sheet([['Delete post',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]]));
     card.append(head);
     if(safe(m.img)){const i=pic(m.img,m.blur?'blur':'');i.ondblclick=()=>{if(!mine)like()};if(m.blur)i.onclick=()=>i.classList.toggle('show');card.append(i)}
     else card.append(el('div','big',m.text||''));
-    btn(act,mine?'❤️':'♡',like);btn(act,'💬',comment);
+    btn(act,mine?'Liked':'Like',like);btn(act,'Comment',comment);
     card.append(act,el('div','',likes+(likes===1?' like':' likes')));
     if(safe(m.img)&&m.text){const c=el('div');c.append(el('b','',m.name+' '),m.text);card.append(c)}
     shown.filter(c=>c.cm===m.id).forEach(c=>{const d=el('div');d.append(el('b','',c.name+' '),c.text);card.append(d)});
