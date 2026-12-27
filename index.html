@@ -173,6 +173,11 @@ header button{font-size:13px;opacity:.6}
 .card .act button{background:none;padding:2px 10px 2px 0}
 .act svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .act .liked svg{fill:#ff2d55;stroke:#ff2d55;animation:pop .35s}
+.sheet input,.sheet textarea{width:100%;font:inherit;color:var(--fg);background:var(--panel);border:0;border-radius:18px;padding:12px}
+.day{align-self:center;font-size:12px;opacity:.55}.m.join{margin-top:-7px}
+#down{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1;background:var(--acc);color:var(--mine)}
+button:focus-visible{outline:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -215,6 +220,8 @@ header button{font-size:13px;opacity:.6}
 <div id="cm" class="sheet glass" hidden><b>Comments</b><button id="cmx">Close</button><div id="cml"></div><form id="cmf"><input id="cmi" placeholder="Add a comment" autocomplete="off" maxlength="300"><button class="main">Post</button></form></div>
 <div id="ed" hidden><canvas width="720" height="1280"></canvas><input id="edt" placeholder="Type your text" maxlength="60" hidden><div><button id="edx">Cancel</button><button id="edw">Text</button><button id="edd">Draw</button><input id="edc" type="color" value="#ffffff"><button id="edf">Filter</button><button id="edu">Undo</button><button id="eds" class="main">Share</button></div></div>
 <div id="menu" class="sheet glass" hidden></div>
+<form id="ask" class="sheet glass" hidden></form>
+<button id="down" hidden aria-label="Newest messages">↓</button>
 <p id="note"></p>
 <script>
 if(location.protocol!=='https:')document.getElementById('note').textContent='Open your github.io link, not the file or a preview.';
@@ -227,7 +234,18 @@ import {getFirestore,collection,addDoc,doc,setDoc,getDocs,deleteDoc,query,orderB
 
 const firebaseConfig={apiKey:"AIzaSyB2V_bZqhjVfIULMyUgr_ypXXVrYSVIzSE",authDomain:"groupchat-b5e32.firebaseapp.com",projectId:"groupchat-b5e32",storageBucket:"groupchat-b5e32.firebasestorage.app",messagingSenderId:"749140827621",appId:"1:749140827621:web:175135a9dae121390e230c"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id),note=t=>$('note').textContent=t;
+const $=id=>document.getElementById(id),note=t=>{$('note').textContent=t;clearTimeout(noteT);if(!/…|Recording/.test(t))noteT=setTimeout(()=>$('note').textContent='',3500)};
+let noteT;
+function ask(title,fields,ok='Done'){
+  return new Promise(done=>{
+    const f=$('ask'),inputs=fields.map(([hint,value='',type='text'])=>{const i=document.createElement('input');i.type=type;i.placeholder=hint;i.ariaLabel=hint;i.value=value;return i});
+    const go=document.createElement('button'),no=document.createElement('button'),head=document.createElement('b');
+    head.textContent=title;go.className='main';go.textContent=ok;no.type='button';no.textContent='Cancel';
+    const end=v=>{f.hidden=true;done(v)};
+    f.onsubmit=e=>{e.preventDefault();end(inputs.map(i=>i.value.trim()))};no.onclick=()=>end(null);
+    f.replaceChildren(head,...inputs,no,go);f.hidden=false;inputs[0].focus();
+  });
+}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const load=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
@@ -266,7 +284,7 @@ $('glass').oninput=e=>set('g',e.target.value);
 $('chats').onclick=()=>{$('look').hidden=true;if(!$('chat').hidden)$('back').click()};
 $('create').onclick=()=>{
   if(!document.body.classList.contains('home'))$('feedb').click();
-  sheet([['Photo post',()=>{storyNext=false;blurNext=false;$('photo').click()}],['Story',addStory],['Text post',()=>{const t=prompt('What’s happening?')?.trim();if(t)post({text:t})}]]);
+  sheet([['Photo post',()=>{storyNext=false;blurNext=false;$('photo').click()}],['Story',addStory],['Text post',()=>{ask('New post',[['What’s happening?']],'Post').then(v=>v?.[0]&&post({text:v[0]}))}]]);
 };
 $('size').oninput=e=>set('s',e.target.value);
 $('dotsb').onclick=()=>set('dots',theme.dots!==true);
@@ -318,7 +336,9 @@ pick('photo',async f=>{
   note('Sending photo…');
   const img=await shrink(f,900);
   if(img.length>500000)return note('That photo is too big.');
-  const text=feed&&!storyNext?prompt('Add a caption')?.trim():'';
+  const cap=feed?await ask('Add a caption',[['Optional']],'Share'):[''];
+  if(!cap)return note('');
+  const text=cap[0];
   await send({img,text,re:reply,blur:blurNext,...(storyNext?{story:true,ttl:864e5}:{})});storyNext=false;clearReply();note('');
 });
 
@@ -381,19 +401,19 @@ $('plus').onclick=()=>rec?rec.stop():sheet([
   ['Voice note',voice],
   ['Story photo',()=>{if(!feed)return note('Add stories from the Feed.');storyNext=true;blurNext=false;$('photo').click()}],
   ['Nudge',()=>post({nudge:true,text:'Nudge!'})],
-  ['Countdown',()=>{const t=prompt('Counting down to what?'),d=Date.parse(prompt('Date (YYYY-MM-DD)')||'');if(t&&d)post({text:t,until:d})}],
-  ['Time capsule',()=>{const t=prompt('Secret message'),d=+prompt('Open in how many days?');if(t&&d>0)post({text:t,show:Date.now()+d*864e5})}],
+  ['Countdown',async()=>{const v=await ask('Countdown',[['Counting down to what?'],['Date','','date']],'Start');if(v?.[0]&&v[1])post({text:v[0],until:Date.parse(v[1])})}],
+  ['Time capsule',async()=>{const v=await ask('Time capsule',[['Secret message'],['Open in how many days?','','number']],'Seal');if(v?.[0]&&+v[1]>0)post({text:v[0],show:Date.now()+v[1]*864e5})}],
   ['Disappearing: '+(vanish?'on':'off'),()=>{vanish=!vanish;note(vanish?'New messages vanish after 24 hours.':'Disappearing off.')}],
-  ['Photo',()=>{blurNext=false;$('photo').click()}],
-  ['Hidden photo',()=>{blurNext=true;$('photo').click()}],
-  ['Poll',()=>{const p=(prompt('Question, then options, split by commas')||'').split(',').map(x=>x.trim()).filter(Boolean);if(p.length>2)post({text:''+p[0],opts:p.slice(1,6)});else note('Need a question and 2 options.')}]
+  ['Photo',()=>{storyNext=false;blurNext=false;$('photo').click()}],
+  ['Hidden photo',()=>{storyNext=false;blurNext=true;$('photo').click()}],
+  ['Poll',async()=>{const v=await ask('Poll',[['Question'],['Option 1'],['Option 2'],['Option 3 (optional)'],['Option 4 (optional)']],'Post');if(!v)return;const o=v.slice(1).filter(Boolean);if(v[0]&&o.length>1)post({text:v[0],opts:o});else note('Need a question and 2 options.')}]
 ]);
 $('share').onclick=()=>{if(!col)return note('Open a chat first.');$('look').hidden=true;post({text:'My theme',theme})};
 function openMenu(m,mine){
   const items=['❤️','😂','🔥','👍','😮','😢'].map(e=>[e,()=>post({r:m.id,e:mine===e?'':e})]);
   items.push(['Reply',()=>startReply(m)]);
   if(m.uid===auth.currentUser.uid){
-    if(m.text&&!m.opts&&!m.theme)items.push(['Edit',()=>{const t=prompt('Edit message',m.text);if(t?.trim())post({ed:m.id,text:t.trim()})}]);
+    if(m.text&&!m.opts&&!m.theme)items.push(['Edit',async()=>{const v=await ask('Edit message',[['Message',m.text]],'Save');if(v?.[0])post({ed:m.id,text:v[0]})}]);
     items.push(['Delete',()=>deleteDoc(doc(col,m.id)).catch(()=>note('Couldn’t delete.'))]);
   }
   sheet(items);
@@ -416,7 +436,7 @@ function bubble(m,reacts){
     if(n%2){const a=el('a','',part);a.href=part;a.target='_blank';a.rel='noopener noreferrer';b.append(a)}
     else b.append(part);
   });
-  if(safe(m.img)){const i=pic(m.img,'photo'+(m.blur?' blur':''));if(m.blur)i.onclick=()=>i.classList.toggle('show');b.append(i)}
+  if(safe(m.img)){const i=pic(m.img,'photo'+(m.blur?' blur':''));i.onclick=m.blur?()=>i.classList.toggle('show'):()=>view(m.img);b.append(i)}
   const mine=reacts?.get(auth.currentUser.uid),votes=[...(reacts?.values()||[])],vote=reacts?.get(auth.currentUser.uid+'v');
   const inner=(text,fn)=>{const o=el('button','opt',text);o.onpointerdown=e=>e.stopPropagation();o.onclick=fn;b.append(o)};
   if(Array.isArray(m.opts))m.opts.forEach((t,n)=>inner(t+' · '+votes.filter(v=>v===n).length+(vote===n?' ✓':''),()=>post({r:m.id,e:n})));
@@ -537,7 +557,7 @@ async function loadPeople(){
 }
 const isFriend=u=>profile.friends.includes(u.id)||u.friends?.includes(uid());
 async function setUsername(){
-  const n=(prompt('Username (3 to 16 letters, numbers or _)',profile.username||'')||'').trim().toLowerCase();
+  const n=(await ask('Username',[['3 to 16 letters, numbers or _',profile.username||'']],'Save'))?.[0].toLowerCase();
   if(!n||n===profile.username)return;
   if(!/^[a-z0-9_]{3,16}$/.test(n))return note('Not a valid username.');
   try{
@@ -552,7 +572,7 @@ function renderHome(){
   const me=el('button','',''+(profile.username?'@'+profile.username:'Set username'));
   const nm=el('button','',''+profile.name);
   me.onclick=setUsername;
-  nm.onclick=async()=>{const n=prompt('Display name',profile.name)?.trim().slice(0,24);if(n){await saveMe({name:n});renderHome()}};
+  nm.onclick=async()=>{const n=(await ask('Display name',[['Your name',profile.name]],'Save'))?.[0].slice(0,24);if(n){await saveMe({name:n});renderHome()}};
   bar.append(me,nm);find.id='find';find.placeholder='Search friends or add by username';
   $('home').replaceChildren(bar,find,list);
   const draw=()=>{
@@ -644,11 +664,21 @@ $('eds').onclick=()=>{
 $('cmx').onclick=()=>$('cm').hidden=true;
 $('cmf').onsubmit=e=>{e.preventDefault();const text=$('cmi').value.trim();if(text){$('cmi').value='';post({cm:cmId,text})}};
 const face=(m,cls)=>safe(m.pfp)?pic(m.pfp,cls):el('span',cls,m.name[0]);
+function view(src,ms){const v=el('div');v.id='story';v.append(pic(src,''));v.onclick=()=>v.remove();document.body.append(v);if(ms)setTimeout(()=>v.remove(),ms)}
+function thread(shown,reacts){
+  let prev;
+  return shown.flatMap(m=>{
+    const b=bubble(m,reacts.get(m.id)),out=[b];
+    if(!prev||prev.at.toDateString()!==m.at.toDateString())out.unshift(el('div','day',m.at.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})));
+    else if(prev.uid===m.uid&&m.at-prev.at<3e5){b.classList.add('join');if(!m.edited)b.querySelector('small').remove()}
+    prev=m;return out;
+  });
+}
 function storyBar(shown){
   const bar=el('div','stories');
   const circle=(inner,label,fn)=>{const c=el('button'),r=el('div','ring');r.append(inner);c.append(r,label);c.onclick=fn;bar.append(c)};
   circle(el('span','','＋'),'Your story',addStory);
-  shown.filter(m=>m.story&&safe(m.img)).reverse().forEach(m=>circle(face(m,''),m.name,()=>{const v=el('div');v.id='story';v.append(pic(m.img,''));v.onclick=()=>v.remove();document.body.append(v)}));
+  shown.filter(m=>m.story&&safe(m.img)).reverse().forEach(m=>circle(face(m,''),m.name,()=>view(m.img,6000)));
   return bar;
 }
 let cmId,lastShown=[];
@@ -693,7 +723,7 @@ function openChat(name,ref,isFeed){
   if(feed)chat=null;
   others=users.filter(u=>chat&&(chat==='group'||chat.split('_').includes(u.id)));paintOnline();
   readSubs=others.map(u=>onSnapshot(doc(db,'reads',chat+'-'+u.id),d=>{times[u.id]=d.data()?.at?.toDate();status()}));
-  stop=onSnapshot(query(ref,orderBy('at','desc'),limit(150)),async snap=>{
+  stop=onSnapshot(query(ref,orderBy('at','desc'),limit(300)),async snap=>{
     const mine=++run;
     const items=(await Promise.all(snap.docs.map(open))).reverse();
     if(mine!==run)return;
@@ -707,15 +737,18 @@ function openChat(name,ref,isFeed){
     all.filter(m=>expired(m)&&m.uid===auth.currentUser.uid).forEach(m=>deleteDoc(doc(ref,m.id)).catch(()=>{}));
     const shown=all.filter(m=>!!m.post===feed&&!expired(m)).map(m=>{const t=edits.get(m.uid+m.id);return t?{...m,text:t,edited:true}:m});
     if(feed)list.replaceChildren(storyBar(shown),...cards(shown,reacts));
-    else list.replaceChildren(...shown.map(m=>bubble(m,reacts.get(m.id))));
+    else list.replaceChildren(...thread(shown,reacts));
     last=feed?null:shown.at(-1);status();markRead();
     list.scrollTop=feed?top:atEnd?list.scrollHeight:top;
     first=false;
   },()=>note('No access. Check the rules.'));
 }
 $('feedb').onclick=()=>openChat('Interext',collection(db,'messages'),true);
-$('back').onclick=()=>{document.body.classList.remove('home');tone(300);stop?.();readSubs.forEach(f=>f());chat=null;$('title').classList.remove('on');run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='Interext'};
+$('back').onclick=()=>{document.body.classList.remove('home');tone(300);stop?.();readSubs.forEach(f=>f());chat=null;$('down').hidden=true;$('title').classList.remove('on');run++;col=null;clearReply();$('chat').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent='Interext'};
 
+$('list').onscroll=()=>{const l=$('list');$('down').hidden=feed||l.scrollHeight-l.scrollTop-l.clientHeight<300};
+$('down').onclick=()=>$('list').scrollTo({top:$('list').scrollHeight,behavior:'smooth'});
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
 $('form').onsubmit=async e=>{
   e.preventDefault();
   const text=$('text').value.trim(),re=reply;
