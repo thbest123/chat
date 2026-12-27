@@ -216,6 +216,17 @@ form .main.fly{animation:fly .4s}@keyframes fly{40%{translate:0 -14px;scale:1.2}
 #call.video #orb{visibility:hidden}#call button{width:70px;height:70px;margin:0 5px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:13px}
 #note{z-index:12}#call video{transform:translateZ(0)}#call #lv{transform:scaleX(-1) translateZ(0)}
 .m.missed:not(.me){color:#ff3b30;font-weight:600}.row.missed small{color:#ff3b30;opacity:1}
+.card{animation:none}
+#chat,#home,#look{animation:page .45s cubic-bezier(.32,.72,0,1)}@keyframes page{from{opacity:0;transform:translateX(24px)}}
+.m.new{animation:msg .4s cubic-bezier(.32,.72,0,1)}@keyframes msg{from{opacity:0;transform:translateY(14px) scale(.94)}}
+.sheet{animation:up .45s cubic-bezier(.32,.72,0,1)}button,.round,.row{transition:transform .2s cubic-bezier(.32,.72,0,1),opacity .2s}
+.m.me,.main{background:linear-gradient(160deg,color-mix(in srgb,var(--acc),#fff 18%),var(--acc))}
+#home .row{padding:12px 6px}.row span{font-weight:600}.row small{font-weight:400}
+#gcall{position:fixed;inset:0;z-index:10;background:linear-gradient(160deg,#0a3d91,#2a1458,#0c0d11);color:#fff;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom));text-align:center;animation:up .45s cubic-bezier(.32,.72,0,1)}
+#tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:1fr;gap:8px}
+.tile{position:relative;min-height:0;border-radius:24px;overflow:hidden;background:#ffffff1c;display:grid;place-items:center;animation:msg .4s}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tile b{position:absolute;left:12px;bottom:10px;text-shadow:0 1px 4px #000}
+#gcall button{background:#fff3;color:#fff;margin:0 5px;padding:18px 22px}#gcall #gjoin{background:#34c759}#gcall #gleave{background:#ff3b30}
 </style>
 </head>
 <body>
@@ -261,6 +272,7 @@ form .main.fly{animation:fly .4s}@keyframes fly{40%{translate:0 -14px;scale:1.2}
 <form id="ask" class="sheet glass" hidden></form>
 <button id="down" hidden aria-label="Newest messages">↓</button>
 <div id="call" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div><div id="who"></div><div id="state"></div></div><div id="orb"></div><div><button id="mute">Mute</button><button id="filt">Filter</button><button id="vox">Voice</button><button id="no">End</button><button id="yes">Accept</button></div></div>
+<div id="gcall" hidden><div id="gstate"></div><div id="tiles"></div><div><button id="gmute">Mute</button><button id="gcam">Camera</button><button id="gleave">Leave</button><button id="gjoin">Join</button></div></div>
 <p id="note"></p>
 <script>
 if(location.protocol!=='https:')document.getElementById('note').textContent='Open your github.io link, not the file or a preview.';
@@ -586,7 +598,7 @@ labels();
 async function enter(){
   $('gate').hidden=true;note('');
   try{
-    await loadPeople();entered=true;renderHome();$('home').hidden=false;beat();$('feedb').click();
+    await loadPeople();entered=true;renderHome();$('home').hidden=false;beat();$('feedb').click();glisten();
     onSnapshot(collection(db,'presence'),q=>{online={};q.forEach(d=>online[d.id]=d.data({serverTimestamps:'estimate'}).at.toMillis());paintOnline()},()=>{});
   }catch{note('No access. Update the rules.')}
 }
@@ -787,7 +799,7 @@ function openChat(name,ref,isFeed){
   chat=ref.path.split('/').length>1?ref.path.split('/')[1]:'group';last=null;times={};
   if(feed)chat=null;
   others=users.filter(u=>chat&&(chat==='group'||chat.split('_').includes(u.id)));paintOnline();
-  $('voicec').hidden=$('videoc').hidden=!chat||chat==='group';
+  $('voicec').hidden=$('videoc').hidden=!chat;
   readSubs=others.map(u=>onSnapshot(doc(db,'reads',chat+'-'+u.id),d=>{times[u.id]=d.data()?.at?.toDate();status()}));
   stop=onSnapshot(query(ref,orderBy('at','desc'),limit(300)),async snap=>{
     const mine=++run;
@@ -864,14 +876,15 @@ async function connect(c,offer){
 }
 const fail=()=>{note('Call failed. Allow the microphone and camera.');hang()};
 function start(video){
-  if(call||!col)return;
+  if(call||gc||!col)return;
+  if(chat==='group')return gstart(video);
   const c=call={id:crypto.randomUUID(),ref:col,name:$('title').textContent,video,docs:[]};
   show(c);ring(false);c.timer=setTimeout(()=>{note('No answer.');hang()},45000);connect(c).catch(fail);
 }
 function signal(m,ref,name){
   if(m.uid===uid()||heard.has(m.id)||Date.now()-m.at>45000)return;heard.add(m.id);
   if(m.type==='offer'){
-    if(call)return;
+    if(call||gc)return;
     const c=call={id:m.call,ref,name,video:!!m.video,sdp:m.sdp,docs:[]};
     show(c,true);ring(true);navigator.vibrate?.([400,200,400]);c.timer=setTimeout(()=>hang(false),45000);
   }else if(call?.id===m.call){
@@ -915,6 +928,76 @@ $('vox').onclick=async()=>{
     await sender.replaceTrack(fx?fx.track:mic);$('vox').textContent=name;
   }catch{note('Voice effects don’t work on this device.');await sender.replaceTrack(mic)}
 };
+let gc=null,invite=null;
+const room=()=>collection(db,'messages');
+const gsend=(g,x={})=>{const c=gc||invite;return send({call:c.id,g,ttl:6e4,...x},room()).then(d=>c.docs?.push(d))};
+function tile(id,name,stream){
+  let t=document.getElementById('t'+id);
+  if(!t){t=el('div','tile');t.id='t'+id;const v=el('video');v.autoplay=v.playsInline=true;v.muted=id===uid();t.append(el('span','',name[0]),v,el('b','',name));$('tiles').append(t)}
+  if(stream)t.querySelector('video').srcObject=stream;
+}
+const count=()=>$('gstate').textContent=gc.peers.size?(gc.peers.size+1)+' in the call':'Waiting for others…';
+function gshow(joining,text){$('gcall').hidden=false;$('gjoin').hidden=!joining;$('gmute').hidden=$('gcam').hidden=joining;$('gstate').textContent=text;$('tiles').replaceChildren()}
+async function gstart(video,id){
+  const c=gc={id:id||crypto.randomUUID(),video,starter:!id,joined:false,peers:new Map(),docs:[]};
+  gshow(false,'Starting…');$('gcam').hidden=!video;
+  try{c.stream=await navigator.mediaDevices.getUserMedia({audio:true,video})}catch{note('Allow the microphone and camera.');return gleave()}
+  if(gc!==c)return c.stream.getTracks().forEach(t=>t.stop());
+  tile(uid(),'You',c.stream);count();
+  if(c.starter)await gsend('ring',{video});
+  await gsend('join');
+}
+function peer(id,name){
+  gc.peers.get(id)?.close();
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  gc.peers.set(id,pc);gc.joined=true;gc.stream.getTracks().forEach(t=>pc.addTrack(t,gc.stream));
+  tile(id,name);count();pc.ontrack=e=>tile(id,name,e.streams[0]);
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')drop(id,pc)};
+  return pc;
+}
+function drop(id,pc){if(!gc||gc.peers.get(id)!==pc)return;pc.close();gc.peers.delete(id);document.getElementById('t'+id)?.remove();count()}
+async function reply2(pc,type,to){
+  await pc.setLocalDescription(type==='offer'?await pc.createOffer():await pc.createAnswer());
+  await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,3000)});
+  if(gc)await gsend(type,{to,sdp:pc.localDescription.sdp});
+}
+async function gsignal(m){
+  if(m.g==='ring'){
+    if(gc||call)return;
+    const i=invite={id:m.call,video:!!m.video};gshow(true,m.name+' started a group '+(i.video?'video ':'')+'call');ring(true);
+    i.timer=setTimeout(()=>invite===i&&gleave(),45000);return;
+  }
+  if(!gc||gc.id!==m.call||!gc.stream||(m.to&&m.to!==uid()))return;
+  const old=gc.peers.get(m.uid);
+  if(m.g==='join')await reply2(peer(m.uid,m.name),'offer',m.uid);
+  else if(m.g==='offer'){
+    if(old?.signalingState==='have-local-offer'&&uid()<m.uid)return;
+    const pc=peer(m.uid,m.name);await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await reply2(pc,'answer',m.uid);
+  }else if(m.g==='answer'&&old?.signalingState==='have-local-offer')await old.setRemoteDescription({type:'answer',sdp:m.sdp});
+  else if(m.g==='leave'&&old)drop(m.uid,old);
+}
+function gleave(){
+  const c=gc;quiet();$('gcall').hidden=true;$('tiles').replaceChildren();
+  if(c){
+    gsend('leave').catch(()=>{});gc=null;c.stream?.getTracks().forEach(t=>t.stop());c.peers.forEach(p=>p.close());
+    if(c.starter&&c.stream&&!c.joined)send({text:'Missed group call',missed:true},room()).catch(()=>{});
+    setTimeout(()=>c.docs.forEach(d=>deleteDoc(d).catch(()=>{})),8000);
+  }
+  invite=null;
+}
+function glisten(){
+  onSnapshot(query(room(),orderBy('at','desc'),limit(30)),s=>s.docChanges().forEach(async ch=>{
+    if(ch.type!=='added')return;
+    const m=await open(ch.doc);
+    if(!m.g||m.uid===uid()||heard.has(m.id)||Date.now()-m.at>45000)return;
+    heard.add(m.id);gsignal(m).catch(()=>note('Group call connection failed.'));
+  }),()=>{});
+}
+$('gjoin').onclick=()=>{const i=invite;if(!i)return;clearTimeout(i.timer);invite=null;quiet();gstart(i.video,i.id)};
+$('gleave').onclick=gleave;
+const flip=(kind,btn,a,b)=>{const t=gc?.stream?.getTracks().find(x=>x.kind===kind);if(t){t.enabled=!t.enabled;$(btn).textContent=t.enabled?a:b}};
+$('gmute').onclick=()=>flip('audio','gmute','Mute','Unmute');
+$('gcam').onclick=()=>flip('video','gcam','Camera','Camera off');
 $('form').onsubmit=async e=>{
   e.preventDefault();
   const text=$('text').value.trim(),re=reply;
